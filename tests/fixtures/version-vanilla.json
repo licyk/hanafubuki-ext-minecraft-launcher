@@ -1,0 +1,16 @@
+{
+  "id": "1.20.1",
+  "type": "release",
+  "releaseTime": "2023-06-12T13:25:51+00:00",
+  "mainClass": "net.minecraft.client.main.Main",
+  "assets": "5",
+  "assetIndex": { "id": "5", "sha1": "aaaa", "size": 100, "url": "https://example.invalid/5.json" },
+  "downloads": {
+    "client": { "sha1": "bbbb", "size": 10, "url": "https://example.invalid/client.jar" }
+  },
+  "libraries": [],
+  "arguments": {
+    "jvm": ["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"],
+    "game": ["--username", "${auth_player_name}", "--version", "${version_name}"]
+  }
+}

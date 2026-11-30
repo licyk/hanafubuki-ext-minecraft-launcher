@@ -1,0 +1,2 @@
+# The extension SDK, installed by Hanafubuki before the backend starts.
+hanafubuki-extension==0.4.18

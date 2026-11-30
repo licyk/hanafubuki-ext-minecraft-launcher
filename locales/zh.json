@@ -1,0 +1,126 @@
+{
+  "type": {
+    "name": "Minecraft 版本",
+    "description": "一个 Minecraft 版本文件夹：游戏本体、模组加载器、Java 与它自己的设置。"
+  },
+  "components": {
+    "core": "版本文件夹",
+    "game": "游戏目录",
+    "java": "Java"
+  },
+  "parameters": {
+    "minecraftVersion": "Minecraft 版本",
+    "loaderType": "模组加载器",
+    "loaderVersion": "加载器版本",
+    "optifineVersion": "OptiFine 版本",
+    "isolation": "版本隔离",
+    "isolationHelp": "把该版本的 Mod、存档与设置保存在它自己的文件夹中。",
+    "account": "账号",
+    "javaMode": "Java",
+    "javaRange": "Java 版本区间",
+    "javaRangeHelp": "例如 17、>=17 <22 或 8-。",
+    "javaPath": "Java 可执行文件",
+    "ramType": "内存",
+    "ramCustom": "分配内存"
+  },
+  "loaders": {
+    "vanilla": "原版",
+    "forge": "Forge",
+    "neoforge": "NeoForge",
+    "fabric": "Fabric",
+    "optifine": "OptiFine",
+    "liteloader": "LiteLoader"
+  },
+  "javaMode": {
+    "auto": "自动选择",
+    "range": "指定版本区间",
+    "instance": "版本文件夹中的 Java",
+    "fixed": "指定 Java"
+  },
+  "ramType": {
+    "auto": "自动配置",
+    "custom": "自定义"
+  },
+  "issues": {
+    "versionRequired": "请选择 Minecraft 版本。",
+    "unknownLoader": "没有名为 {loader} 的模组加载器。",
+    "loaderVersionRequired": "请选择加载器版本。",
+    "optifineVersionRequired": "请选择 OptiFine 版本。",
+    "notBoolean": "该值只能是开或关。"
+  },
+  "errors": {
+    "noFolder": "请先添加 .minecraft 文件夹。",
+    "noVersions": "{path} 中没有 versions 文件夹。",
+    "noVersion": "不存在名为 {name} 的版本。",
+    "unknownInstance": "该版本不是启动器管理的实例。",
+    "noVersionFolder": "版本文件夹已被删除。",
+    "pathCharacters": "版本路径中包含 Minecraft 无法使用的字符。",
+    "brokenVersion": "无法读取版本 JSON：{error}",
+    "noMainClass": "版本 JSON 中没有 mainClass。",
+    "noGameFolder": "游戏目录 {path} 不存在。",
+    "javaMissing": "{path} 处没有 Java。",
+    "javaUnusable": "{path} 不是可用的 64 位 Java。",
+    "javaRangeInvalid": "{range} 不是有效的版本区间。",
+    "javaRequired": "该版本需要 Java {range}。",
+    "javaRequiredRange": "Java {range}",
+    "noJava": "没有找到可用的 Java，请在启动器设置中添加。",
+    "instanceJavaMissing": "版本文件夹中没有可用的 Java。",
+    "noLibraries": "该版本缺少支持库，请先执行“补全文件”。",
+    "assetIndex": "无法读取资源索引：{error}",
+    "noAccount": "请先选择账号。",
+    "alreadyLaunching": "游戏正在启动中。",
+    "noVersionSelected": "请先选择版本。",
+    "manifest": "无法读取 Minecraft 版本列表：{error}",
+    "badName": "{name} 不是可用的版本名。",
+    "nameTaken": "已存在名为 {name} 的版本。",
+    "msStart": "无法开始微软登录：{error}",
+    "msFlowMissing": "该登录已失效，请重新开始。",
+    "msExpired": "登录码已过期，请重新开始。",
+    "msXbl": "Xbox Live 拒绝登录。",
+    "msXsts": "Xbox Live 拒绝登录（代码 {code}）。",
+    "msMinecraft": "Minecraft 服务拒绝登录。",
+    "msProfile": "该账号没有 Minecraft 档案，请先在 minecraft.net 创建。"
+  },
+  "settings": {
+    "title": "Minecraft 启动器",
+    "defaultFolder": "默认 Minecraft 文件夹",
+    "defaultFolderHelp": "新建实例的起始位置；也可以在桌面窗口中修改。",
+    "curseForgeKey": "CurseForge API 密钥",
+    "curseForgeKeyHelp": "CurseForge 搜索与 Mod 匹配需要它，可在 console.curseforge.com 免费申请。",
+    "microsoftClientId": "微软客户端 ID",
+    "microsoftClientIdHelp": "用于微软登录的 Azure 应用 ID；留空则使用内置的。",
+    "proxy": "代理",
+    "proxyHelp": "仅用于启动器自身的下载，例如 http://127.0.0.1:7890；留空则使用系统代理。"
+  },
+  "notices": {
+    "launching": "正在启动游戏…",
+    "stopping": "正在停止游戏…",
+    "gameEnded": "游戏已退出。",
+    "gameFailed": "游戏异常退出，退出代码 {code}。",
+    "downloadFailed": "{title} 下载失败：{error}",
+    "scriptWritten": "启动脚本已写入 {path}。",
+    "fixQueued": "已加入 {count} 个文件。",
+    "fixSkipped": "该版本已关闭文件校验。",
+    "noMods": "该版本没有安装 Mod。",
+    "modsChecked": "已匹配 {count} 个 Mod 的在线工程。",
+    "modpackHint": "可通过添加文件夹或选择版本安装整合包。",
+    "exportHint": "把该版本导出为 Modrinth 整合包。",
+    "releaseNewest": "已是最新正式版。"
+  },
+  "tasks": {
+    "launch": "启动 {name}"
+  },
+  "steps": {
+    "versionJson": "写入版本 JSON",
+    "loader": "写入加载器标记"
+  },
+  "panel": {
+    "ready": "可以开始游戏",
+    "running": "游戏正在运行",
+    "noFolder": "未添加 Minecraft 文件夹",
+    "noFolderHelp": "请在启动器中添加 .minecraft 文件夹。",
+    "launch": "Minecraft 启动",
+    "start": "启动游戏",
+    "stop": "停止游戏"
+  }
+}

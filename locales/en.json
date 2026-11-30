@@ -1,0 +1,126 @@
+{
+  "type": {
+    "name": "Minecraft version",
+    "description": "A Minecraft version folder: the game, its mod loaders, its Java and its own settings."
+  },
+  "components": {
+    "core": "Version folder",
+    "game": "Game folder",
+    "java": "Java"
+  },
+  "parameters": {
+    "minecraftVersion": "Minecraft version",
+    "loaderType": "Mod loader",
+    "loaderVersion": "Loader version",
+    "optifineVersion": "OptiFine version",
+    "isolation": "Version isolation",
+    "isolationHelp": "Keep this version's mods, saves and settings in its own folder.",
+    "account": "Account",
+    "javaMode": "Java",
+    "javaRange": "Java version range",
+    "javaRangeHelp": "For example 17, >=17 <22 or 8-.",
+    "javaPath": "Java executable",
+    "ramType": "Memory",
+    "ramCustom": "Allocated memory"
+  },
+  "loaders": {
+    "vanilla": "Vanilla",
+    "forge": "Forge",
+    "neoforge": "NeoForge",
+    "fabric": "Fabric",
+    "optifine": "OptiFine",
+    "liteloader": "LiteLoader"
+  },
+  "javaMode": {
+    "auto": "Choose automatically",
+    "range": "A version range",
+    "instance": "The version folder's Java",
+    "fixed": "A specific Java"
+  },
+  "ramType": {
+    "auto": "Automatic",
+    "custom": "Custom"
+  },
+  "issues": {
+    "versionRequired": "Choose a Minecraft version.",
+    "unknownLoader": "There is no mod loader called {loader}.",
+    "loaderVersionRequired": "Choose a loader version.",
+    "optifineVersionRequired": "Choose an OptiFine version.",
+    "notBoolean": "This value must be on or off."
+  },
+  "errors": {
+    "noFolder": "Add a .minecraft folder first.",
+    "noVersions": "{path} has no versions folder.",
+    "noVersion": "There is no version called {name}.",
+    "unknownInstance": "This version is not an instance of the launcher.",
+    "noVersionFolder": "The version folder is gone.",
+    "pathCharacters": "The version path contains a character Minecraft cannot use.",
+    "brokenVersion": "The version JSON cannot be read: {error}",
+    "noMainClass": "The version JSON names no main class.",
+    "noGameFolder": "The game folder {path} is missing.",
+    "javaMissing": "There is no Java at {path}.",
+    "javaUnusable": "{path} is not a usable 64-bit Java.",
+    "javaRangeInvalid": "{range} is not a version range.",
+    "javaRequired": "This version needs Java {range}.",
+    "javaRequiredRange": "Java {range}",
+    "noJava": "No usable Java was found. Add one in the launcher's settings.",
+    "instanceJavaMissing": "The version folder holds no usable Java.",
+    "noLibraries": "The version has no libraries; run Fix files first.",
+    "assetIndex": "The asset index could not be read: {error}",
+    "noAccount": "Choose an account first.",
+    "alreadyLaunching": "The game is already starting.",
+    "noVersionSelected": "Choose a version first.",
+    "manifest": "The Minecraft version list could not be read: {error}",
+    "badName": "{name} is not a usable version name.",
+    "nameTaken": "A version called {name} already exists.",
+    "msStart": "Microsoft login could not start: {error}",
+    "msFlowMissing": "This login is no longer waiting; start it again.",
+    "msExpired": "The login code expired; start it again.",
+    "msXbl": "Xbox Live refused the sign-in.",
+    "msXsts": "Xbox Live refused the sign-in (code {code}).",
+    "msMinecraft": "Minecraft services refused the sign-in.",
+    "msProfile": "This account has no Minecraft profile; create one on minecraft.net."
+  },
+  "settings": {
+    "title": "Minecraft launcher",
+    "defaultFolder": "Default Minecraft folder",
+    "defaultFolderHelp": "Where a new installation starts; the desktop window can change it too.",
+    "curseForgeKey": "CurseForge API key",
+    "curseForgeKeyHelp": "Needed for CurseForge search and mod matching. A free key is issued on console.curseforge.com.",
+    "microsoftClientId": "Microsoft client ID",
+    "microsoftClientIdHelp": "Your own Azure application id for Microsoft sign-in; leave empty for the bundled one.",
+    "proxy": "Proxy",
+    "proxyHelp": "For the launcher's own downloads, for example http://127.0.0.1:7890. Leave empty to use the system proxy."
+  },
+  "notices": {
+    "launching": "Starting the game…",
+    "stopping": "Stopping the game…",
+    "gameEnded": "The game has stopped.",
+    "gameFailed": "The game stopped with exit code {code}.",
+    "downloadFailed": "{title} failed: {error}",
+    "scriptWritten": "The launch script was written to {path}.",
+    "fixQueued": "{count} files were queued.",
+    "fixSkipped": "This version skips the file check.",
+    "noMods": "This version has no mods.",
+    "modsChecked": "{count} mods were matched with an online project.",
+    "modpackHint": "Install a modpack by adding its folder or choosing its version.",
+    "exportHint": "Export this version as a Modrinth modpack.",
+    "releaseNewest": "The newest release is installed."
+  },
+  "tasks": {
+    "launch": "Start {name}"
+  },
+  "steps": {
+    "versionJson": "Write the version JSON",
+    "loader": "Write the loader marker"
+  },
+  "panel": {
+    "ready": "Ready to play",
+    "running": "The game is running",
+    "noFolder": "No Minecraft folder",
+    "noFolderHelp": "Add a .minecraft folder in the launcher.",
+    "launch": "Minecraft",
+    "start": "Start the game",
+    "stop": "Stop the game"
+  }
+}

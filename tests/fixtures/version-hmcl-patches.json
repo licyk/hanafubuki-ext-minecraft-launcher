@@ -1,0 +1,10 @@
+{
+  "id": "1.16.5-custom",
+  "patches": [
+    { "id": "game", "version": "1.16.5", "priority": 0 },
+    { "id": "forge", "version": "36.2.34", "priority": 1, "mainClass": "cpw.mods.modlauncher.Launcher" }
+  ],
+  "mainClass": "cpw.mods.modlauncher.Launcher",
+  "releaseTime": "2021-01-14T00:00:00+00:00",
+  "libraries": [{ "name": "net.minecraftforge:forge:1.16.5-36.2.34" }]
+}

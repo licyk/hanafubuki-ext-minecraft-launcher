@@ -1,0 +1,10 @@
+{
+  "id": "1.20.1-forge-47.2.0",
+  "inheritsFrom": "1.20.1",
+  "mainClass": "cpw.mods.bootstraplauncher.BootstrapLauncher",
+  "releaseTime": "2023-06-12T13:25:51+00:00",
+  "libraries": [
+    { "name": "net.minecraftforge:forge:1.20.1-47.2.0" },
+    { "name": "net.minecraftforge:fmlloader:1.20.1-47.2.0" }
+  ]
+}

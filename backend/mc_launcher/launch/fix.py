@@ -1,0 +1,43 @@
+"""Completing a version's files: PCL's `DlClientFix`, on the launcher's own queue."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def fix_files(container, model) -> str:
+    """Queue the missing client jar, libraries and assets."""
+    from mc_launcher.launch import assets, libraries
+
+    if container.settings.instance_bool(model.instance_id, "VersionAdvanceAssetsV2"):
+        return container.text("notices.fixSkipped")
+    version = model.version_json
+    root = model.game_path
+    queued = 0
+    for item in libraries.missing_files(version, _join(root, "libraries"), model.core):
+        container.downloads.enqueue(
+            title=version.name + "/" + str(item["path"]).split("/")[-1],
+            url=str(item["url"]),
+            path=str(item["path"]),
+            sha1=str(item.get("sha1") or ""),
+            size=int(item.get("size") or -1),
+        )
+        queued += 1
+    index = (version.merged.get("assetIndex") or {})
+    if isinstance(index, dict) and index.get("id"):
+        for item in assets.missing_objects(_join(root, "assets"), str(index["id"])):
+            container.downloads.enqueue(
+                title="assets/" + str(item["sha1"])[:8],
+                url=str(item["url"]),
+                path=str(item["path"]),
+                sha1=str(item.get("sha1") or ""),
+                size=int(item.get("size") or -1),
+            )
+            queued += 1
+    return container.text("notices.fixQueued", count=queued)
+
+
+def _join(root: str, name: str) -> str:
+    import os
+
+    return os.path.join(root, name)

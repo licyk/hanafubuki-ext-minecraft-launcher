@@ -1,0 +1,124 @@
+# A Minecraft version folder: what this extension installs, launches and manages.
+#
+# The instance root is the version folder (`versions/<name>/`); `core` occupies
+# it. `game` is the working directory the game runs in (PCL's "version
+# isolation"): its own folder for an isolated version, the shared `.minecraft`
+# root otherwise. `java` is the runtime, which may be the user's own.
+name = "minecraft"
+defaultName = "Minecraft"
+provider = "backend"
+displayName = { key = "ext.io.github.licyk.minecraft-launcher.type.name" }
+description = { key = "ext.io.github.licyk.minecraft-launcher.type.description" }
+components = [
+  { name = "core", label = { key = "ext.io.github.licyk.minecraft-launcher.components.core" } },
+  { name = "game", label = { key = "ext.io.github.licyk.minecraft-launcher.components.game" }, external = "allowed", rebuildable = false },
+  { name = "java", label = { key = "ext.io.github.licyk.minecraft-launcher.components.java" }, external = "allowed", executable = { unix = "bin/java", windows = "bin/java.exe" }, rebuildable = false },
+]
+runtime = { kind = "none" }
+
+[environment]
+unset = ["_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH"]
+
+[[install.parameters]]
+name = "minecraftVersion"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.minecraftVersion" }
+optionsSource = "minecraftVersions"
+required = true
+
+[[install.parameters]]
+name = "loaderType"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.loaderType" }
+default = "vanilla"
+options = [
+  { value = "vanilla", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.vanilla" } },
+  { value = "forge", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.forge" } },
+  { value = "neoforge", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.neoforge" } },
+  { value = "fabric", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.fabric" } },
+  { value = "optifine", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.optifine" } },
+  { value = "liteloader", label = { key = "ext.io.github.licyk.minecraft-launcher.loaders.liteloader" } },
+]
+
+[[install.parameters]]
+name = "loaderVersion"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.loaderVersion" }
+optionsSource = "loaderVersions"
+visibleWhen = { any = [{ key = "loaderType", equals = "forge" }, { key = "loaderType", equals = "neoforge" }, { key = "loaderType", equals = "fabric" }, { key = "loaderType", equals = "liteloader" }] }
+
+[[install.parameters]]
+name = "optifineVersion"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.optifineVersion" }
+optionsSource = "optifineVersions"
+visibleWhen = { key = "loaderType", equals = "optifine" }
+
+[[install.parameters]]
+name = "isolation"
+kind = "boolean"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.isolation" }
+help = { key = "ext.io.github.licyk.minecraft-launcher.parameters.isolationHelp" }
+default = false
+advanced = true
+
+[[launch.parameters]]
+name = "account"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.account" }
+optionsSource = "accounts"
+
+[[launch.parameters]]
+name = "javaMode"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.javaMode" }
+default = "auto"
+options = [
+  { value = "auto", label = { key = "ext.io.github.licyk.minecraft-launcher.javaMode.auto" } },
+  { value = "range", label = { key = "ext.io.github.licyk.minecraft-launcher.javaMode.range" } },
+  { value = "instance", label = { key = "ext.io.github.licyk.minecraft-launcher.javaMode.instance" } },
+  { value = "fixed", label = { key = "ext.io.github.licyk.minecraft-launcher.javaMode.fixed" } },
+]
+
+[[launch.parameters]]
+name = "javaRange"
+kind = "text"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.javaRange" }
+help = { key = "ext.io.github.licyk.minecraft-launcher.parameters.javaRangeHelp" }
+visibleWhen = { key = "javaMode", equals = "range" }
+
+[[launch.parameters]]
+name = "javaPath"
+kind = "path"
+pathKind = "file"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.javaPath" }
+visibleWhen = { key = "javaMode", equals = "fixed" }
+
+[[launch.parameters]]
+name = "ramType"
+kind = "select"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.ramType" }
+default = "auto"
+options = [
+  { value = "auto", label = { key = "ext.io.github.licyk.minecraft-launcher.ramType.auto" } },
+  { value = "custom", label = { key = "ext.io.github.licyk.minecraft-launcher.ramType.custom" } },
+]
+
+[[launch.parameters]]
+name = "ramCustom"
+kind = "slider"
+label = { key = "ext.io.github.licyk.minecraft-launcher.parameters.ramCustom" }
+min = 0
+max = 49
+step = 1
+default = 15
+visibleWhen = { key = "ramType", equals = "custom" }
+
+[launch]
+preflight = true
+
+[management]
+operations = ["terminal", "update-check", "export-script", "fix-files", "install-modpack", "export-modpack", "check-mod-updates"]
+
+[terminal]
+cwd = "{component.game}"

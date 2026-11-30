@@ -7,3 +7,5 @@ dist/
 web/node_modules/
 web/.vite/
 *.zip
+web/node_modules/
+ui/*.map

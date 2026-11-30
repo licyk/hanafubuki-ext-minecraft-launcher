@@ -1,0 +1,22 @@
+{
+  "name": "hanafubuki-ext-minecraft-launcher-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js",
+    "build": "node node_modules/vue-tsc/bin/vue-tsc.js --noEmit && node scripts/build-pages.mjs",
+    "check": "node node_modules/vue-tsc/bin/vue-tsc.js --noEmit",
+    "test": "node node_modules/vitest/vitest.mjs run"
+  },
+  "dependencies": {
+    "vue": "3.5.46"
+  },
+  "devDependencies": {
+    "@hanafubuki/extension-sdk": "file:../../Hanafubuki-dev/sdk",
+    "@vitejs/plugin-vue": "6.0.1",
+    "typescript": "5.9.3",
+    "vite": "7.1.5",
+    "vitest": "3.2.4",
+    "vue-tsc": "3.1.1"
+  }
+}

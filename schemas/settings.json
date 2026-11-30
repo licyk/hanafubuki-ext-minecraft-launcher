@@ -1,0 +1,31 @@
+[
+  {
+    "key": "defaultFolder",
+    "kind": "path",
+    "pathKind": "directory",
+    "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.defaultFolder" },
+    "help": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.defaultFolderHelp" },
+    "commit": "blur"
+  },
+  {
+    "key": "curseForgeKey",
+    "kind": "secret",
+    "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.curseForgeKey" },
+    "help": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.curseForgeKeyHelp" },
+    "commit": "blur"
+  },
+  {
+    "key": "microsoftClientId",
+    "kind": "text",
+    "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.microsoftClientId" },
+    "help": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.microsoftClientIdHelp" },
+    "commit": "blur"
+  },
+  {
+    "key": "proxy",
+    "kind": "text",
+    "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.proxy" },
+    "help": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.proxyHelp" },
+    "commit": "blur"
+  }
+]

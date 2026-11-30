@@ -1,0 +1,40 @@
+schema = 1
+id = "io.github.licyk.minecraft-launcher"
+name = { en = "Minecraft Launcher", zh = "Minecraft 启动器" }
+version = "0.1.0"
+publisher = "licyk"
+license = "GPL-3.0-only"
+description = { en = "Ports Plain Craft Launcher 2 to Hanafubuki: versions, Java, accounts, launching, downloads, resources, instances and settings.", zh = "把 Plain Craft Launcher 2 移植到 Hanafubuki：版本、Java、账号、启动、下载、资源、实例与设置。" }
+
+[engines]
+hanafubuki = ">=0.4.18, <0.5"
+api = 2
+
+[update]
+url = "https://github.com/licyk/hanafubuki-ext-minecraft-launcher/releases/latest/download/latest.json"
+
+[backend]
+python = "backend/main.py"
+requirements = "requirements.txt"
+
+[permissions]
+instances = "own-types"
+filesystem = "own-instances"
+processes = true
+registerInstances = true
+network = ["piston-meta.mojang.com", "piston-data.mojang.com", "launchermeta.mojang.com", "launcher.mojang.com", "resources.download.minecraft.net", "libraries.minecraft.net", "meta.fabricmc.net", "maven.fabricmc.net", "maven.minecraftforge.net", "files.minecraftforge.net", "maven.neoforged.net", "optifine.net", "dl.liteloader.com", "jenkins.liteloader.com", "api.modrinth.com", "cdn.modrinth.com", "api.curseforge.com", "edge.forgecdn.net", "media.forgecdn.net", "mediafilez.forgecdn.net", "bmclapi2.bangbang93.com", "mod.mcimirror.top", "login.microsoftonline.com", "login.live.com", "user.auth.xboxlive.com", "xsts.auth.xboxlive.com", "api.minecraftservices.com", "api.mojang.com", "sessionserver.mojang.com", "auth.mc-user.com", "login.mc-user.com", "authlib-injector.yushi.moe"]
+
+[contributes]
+instanceTypes = "types/*.toml"
+settings = "schemas/settings.json"
+locales = "locales/{locale}.json"
+ui = [
+  { slot = "pages", kind = "frame", entry = "ui/index.html", id = "launcher", title = { en = "Minecraft", zh = "Minecraft" }, icon = { lucide = "gamepad-2" } },
+  { slot = "management.sections", kind = "frame", entry = "ui/overview/index.html", id = "overview", title = { en = "Minecraft overview", zh = "Minecraft 总览" }, icon = { lucide = "info" }, group = "minecraft", groupTitle = { en = "Minecraft", zh = "Minecraft" }, order = 10 },
+  { slot = "management.sections", kind = "frame", entry = "ui/settings/index.html", id = "minecraft-settings", title = { en = "Version settings", zh = "版本设置" }, icon = { lucide = "settings-2" }, group = "minecraft", order = 20 },
+  { slot = "management.sections", kind = "frame", entry = "ui/mods/index.html", id = "minecraft-mods", title = { en = "Mods", zh = "Mod 管理" }, icon = { lucide = "package" }, group = "minecraft", order = 30 },
+  { slot = "management.sections", kind = "frame", entry = "ui/export/index.html", id = "minecraft-export", title = { en = "Export modpack", zh = "导出整合包" }, icon = { lucide = "package-check" }, group = "minecraft", order = 40 },
+  { slot = "dialogs", kind = "frame", entry = "ui/prompt/index.html", id = "prompt", title = { en = "Minecraft", zh = "Minecraft" } },
+  { slot = "home.sections", kind = "schema", source = "ui/launch.json", placement = "status" },
+  { slot = "settings.sections", kind = "schema", source = "ui/settings-panel.json" },
+]
