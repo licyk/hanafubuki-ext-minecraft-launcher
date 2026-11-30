@@ -4,6 +4,7 @@ import { BaseSwitch, FormField, FormSection, InfoBar, LoadingState, RefreshButto
 import { attempt } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
+import JavaListEditor from "../components/settings/JavaListEditor.vue";
 
 interface Answer {
   values: Record<string, unknown>;
@@ -56,5 +57,6 @@ onMounted(load);
         <span class="quiet">{{ t("parameters.isolationHelp") }}</span>
       </FormField>
     </FormSection>
+    <JavaListEditor v-if="!busy" />
   </div>
 </template>

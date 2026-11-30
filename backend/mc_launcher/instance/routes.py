@@ -18,6 +18,14 @@ def versions_list(backend, frame: str, params: dict[str, Any], context: dict[str
     container = backend.container
     folders = container.folders
     entries = folders.versions()
+    from mc_launcher.instance import cache
+    from mc_launcher.instance import cards as card_groups
+
+    stamp = cache.signature(entries)
+    if not params.get("refresh"):
+        cached = cache.read(container.data_dir, folders.current())
+        if cached and cached.get("signature") == stamp:
+            return {"cards": cached["cards"], "folder": folders.current(), "cached": True}
     cards: list[dict[str, Any]] = []
     for entry in entries:
         instance = _instance_for_folder(container, entry["path"])
@@ -38,7 +46,9 @@ def versions_list(backend, frame: str, params: dict[str, Any], context: dict[str
         card = instance.card(container.settings)
         card["registered"] = True
         cards.append(card)
-    return {"cards": _sorted(cards), "folder": folders.current()}
+    ordered = card_groups.grouped(cards)
+    cache.write(container.data_dir, folders.current(), stamp, ordered)
+    return {"cards": ordered, "folder": folders.current(), "cached": False}
 
 
 @route("versions.detail")

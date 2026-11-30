@@ -121,7 +121,11 @@ class FolderList:
                 continue
             if not _has_version_json(path, name):
                 continue
-            entries.append({"name": name, "path": path})
+            try:
+                mtime = int(os.path.getmtime(path))
+            except OSError:
+                mtime = 0
+            entries.append({"name": name, "path": path, "mtime": mtime})
         return entries
 
 

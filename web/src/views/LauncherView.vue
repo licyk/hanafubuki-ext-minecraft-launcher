@@ -5,6 +5,7 @@ import { attempt } from "../api/client";
 import { launcherState, refresh, startState } from "../api/state";
 import { useText } from "../i18n";
 import VersionCardList from "../components/instance/VersionCardList.vue";
+import AccountPicker from "../components/launch/AccountPicker.vue";
 
 interface Card {
   name: string;
@@ -60,6 +61,7 @@ onMounted(async () => {
       </button>
     </div>
     <InfoBar v-if="message" :open="true" :severity="failed ? 'error' : 'info'" :message="message" />
+    <AccountPicker />
     <LoadingState v-if="busy" :text="t('panel.ready')" />
     <EmptyState
       v-else-if="!cards.length"
