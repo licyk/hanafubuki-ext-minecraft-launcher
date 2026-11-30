@@ -1,0 +1,21 @@
+{
+  "id": "launch",
+  "title": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.panel.launch" },
+  "blocks": [
+    { "kind": "status", "id": "status" },
+    {
+      "kind": "actions",
+      "id": "controls",
+      "actions": [
+        {
+          "id": "launch",
+          "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.panel.start" }
+        },
+        {
+          "id": "stop",
+          "label": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.panel.stop" }
+        }
+      ]
+    }
+  ]
+}

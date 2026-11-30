@@ -35,6 +35,6 @@ ui = [
   { slot = "management.sections", kind = "frame", entry = "ui/mods/index.html", id = "minecraft-mods", title = { en = "Mods", zh = "Mod 管理" }, icon = { lucide = "package" }, group = "minecraft", order = 30 },
   { slot = "management.sections", kind = "frame", entry = "ui/export/index.html", id = "minecraft-export", title = { en = "Export modpack", zh = "导出整合包" }, icon = { lucide = "package-check" }, group = "minecraft", order = 40 },
   { slot = "dialogs", kind = "frame", entry = "ui/prompt/index.html", id = "prompt", title = { en = "Minecraft", zh = "Minecraft" } },
-  { slot = "home.sections", kind = "schema", source = "ui/launch.json", placement = "status" },
-  { slot = "settings.sections", kind = "schema", source = "ui/settings-panel.json" },
+  { slot = "home.sections", kind = "schema", source = "panels/launch.json", placement = "status" },
+  { slot = "settings.sections", kind = "schema", source = "panels/settings.json" },
 ]

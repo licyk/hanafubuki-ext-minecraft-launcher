@@ -31,6 +31,7 @@ INCLUDED = (
     "locales",
     "images",
     "help",
+    "panels",
     "ui",
 )
 SKIPPED_PARTS = {"__pycache__", ".ruff_cache", ".pytest_cache", "node_modules", ".git"}

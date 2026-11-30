@@ -136,32 +136,45 @@ class DownloadQueue:
         self._poke()
 
     def _fetch(self, job: Job) -> None:
-        headers = {"Referer": job.referer} if job.referer else None
-        directory = os.path.dirname(job.path)
-        if directory:
-            os.makedirs(directory, exist_ok=True)
-        temp = job.path + ".part"
-        written = 0
-        with self.container.http.open(job.url, headers=headers, timeout=60.0) as response, open(temp, "wb") as handle:
-            while True:
-                if job.cancel.is_set():
-                    raise RuntimeError("cancelled")
-                chunk = response.read(65536)
-                if not chunk:
-                    break
-                handle.write(chunk)
-                written += len(chunk)
-                with self._lock:
-                    job.done_bytes = written
-        from mc_launcher.net.hash import sha1_file
+        """Fetch one job in ranges, reporting its progress and honouring a cancel."""
+        from mc_launcher.net.segmented import SegmentedDownload
+        from mc_launcher.net.sources import Source
 
-        if job.sha1 and sha1_file(temp).lower() != job.sha1.lower():
-            os.remove(temp)
-            raise ValueError(f"{os.path.basename(job.path)} failed its SHA-1 check")
-        os.replace(temp, job.path)
+        threads = max(1, min(16, self.container.settings.get_int("ToolDownloadThread") + 1))
+        download = SegmentedDownload(
+            job.url,
+            job.path,
+            sources=[Source(0, job.url)],
+            sha1=job.sha1,
+            size=job.size,
+            proxy=self.container.settings.get_str("Proxy"),
+            threads=threads,
+        )
+        failure: list[BaseException] = []
+
+        def run() -> None:
+            try:
+                download.run()
+            except BaseException as error:  # noqa: BLE001 - re-raised on the worker thread
+                failure.append(error)
+
+        worker = threading.Thread(target=run, name="mc-download", daemon=True)
+        worker.start()
+        while worker.is_alive():
+            if job.cancel.is_set():
+                download.cancel()
+            with self._lock:
+                job.done_bytes = max(job.done_bytes, download.progress.done)
+                self._speed = download.progress.speed
+            self._poke()
+            worker.join(timeout=0.2)
+        if job.cancel.is_set():
+            raise RuntimeError("cancelled")
+        if failure:
+            raise failure[0]
         with self._lock:
             job.status = "done"
-            job.done_bytes = max(written, job.size if job.size > 0 else written)
+            job.done_bytes = job.size if job.size > 0 else download.progress.done
 
     def _poke(self) -> None:
         if self.container.events:
