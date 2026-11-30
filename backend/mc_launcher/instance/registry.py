@@ -16,6 +16,8 @@ def find(container, instance_id: str) -> MinecraftInstance | None:
     """One instance of this extension's type, from the host."""
     if not instance_id:
         return None
+    if container.host is None:
+        return _CACHE.get(instance_id)
     try:
         view = container.host.instances_get({"id": instance_id})
     except RpcError:

@@ -26,6 +26,9 @@ def build_command(container, model) -> dict[str, Any]:
     classpath = libraries.classpath(version, libraries_root)
     if not classpath:
         raise RpcError(REQUEST_FAILED, container.text("errors.noLibraries"))
+    from mc_launcher.launch import natives
+
+    natives.extract(version, libraries_root, natives_dir)
 
     asset_index = ensure_asset_index(container, version, assets_root)
     values = {

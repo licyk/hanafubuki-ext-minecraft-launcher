@@ -8,7 +8,19 @@
   "downloads": {
     "client": { "sha1": "bbbb", "size": 10, "url": "https://example.invalid/client.jar" }
   },
-  "libraries": [],
+  "libraries": [
+    {
+      "name": "com.mojang:logging:1.1.1",
+      "downloads": {
+        "artifact": {
+          "path": "com/mojang/logging/1.1.1/logging-1.1.1.jar",
+          "sha1": "cccc",
+          "size": 5,
+          "url": "https://example.invalid/logging.jar"
+        }
+      }
+    }
+  ],
   "arguments": {
     "jvm": ["-Djava.library.path=${natives_directory}", "-cp", "${classpath}"],
     "game": ["--username", "${auth_player_name}", "--version", "${version_name}"]

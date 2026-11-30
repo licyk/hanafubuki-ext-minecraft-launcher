@@ -18,6 +18,8 @@ if BACKEND not in sys.path:
 class FakeHost:
     """Implements what the backend calls on the application, in memory."""
 
+    protocol_version = 2
+
     def __init__(self, data_dir: str | None = None, platform: str = "windows") -> None:
         self.data_dir = data_dir or tempfile.mkdtemp(prefix="mc-launcher-")
         self.platform = platform

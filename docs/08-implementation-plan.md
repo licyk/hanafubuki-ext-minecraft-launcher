@@ -349,9 +349,12 @@ web/src/
 
 - **后端单元测试**：纯逻辑模块用录制的 fixture（Mojang manifest、版本 JSON、CF/MR 应答、崩溃日志），
   不联网；算法（MurmurHash2、`McVersion`、`SearchSimilarity`、参数拼接）有 golden 对照。
-- **后端协议测试**：B 的 `ExtensionGuest` 夹具启动真实后端，`FakeHost` 应答宿主调用（`download.fetch`
-  用 fixture 填充、`process.run` 用假脚本），覆盖 `initialize → activate → frame_call → emit_state →
-  notification(settings) → deactivate → shutdown`。
+- **后端 dispatch 测试**（`tests/test_dispatch.py`）：直接经 SDK 的 `_reply` 驱动 Handler，覆盖
+  `initialize → activate → frame_call → ui.state → shutdown` 与错误映射。**为什么不是进程测试**：
+  参考扩展的 `ExtensionGuest`（`pykardia.hmr` 的 `GuestHost`）在本机的 pykardia 上，`CALL` 阶段的
+  host 调用一律得到 "host calls are unavailable while reading module metadata"（`GuestHost._ctx`
+  在 CALL 期间为 `None`），`initialize` 能过而 `activate` 不能；这是夹具与该 pykardia 版本的
+  不兼容，不是后端的问题。装上匹配的 `pykardia[host]` 后可恢复进程测试。
 - **下载器测试**：A 的本地 HTTP 服务器（慢速分块、失败码、Range 支持/不支持）。
 - **前端**：`vue-tsc --noEmit`；vitest 测 `model.ts`/`format.ts`/store 的纯逻辑；
   `test_package` 检查无内联脚本、import 全相对、无 `fetch(`、kit 样式顺序、无符号链接。

@@ -118,6 +118,7 @@ class Backend(Handler):
     def _dispatch(
         self, frame: str, method: str, params: dict[str, Any], context: dict[str, Any]
     ) -> Any:
+        ensure_routes()
         handler = ROUTES.get(method)
         if handler is None:
             raise RpcError(INVALID_PARAMS, f"no method `{method}`")
@@ -216,7 +217,8 @@ class Backend(Handler):
 
 def _load_strings() -> dict[str, dict[str, str]]:
     """The backend's own strings, from the package's locales."""
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # `<package>/backend/mc_launcher/app.py` -> `<package>`
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     locales = os.path.join(root, "locales")
     strings: dict[str, dict[str, str]] = {}
     if not os.path.isdir(locales):
@@ -256,7 +258,18 @@ def load_routes() -> None:
     from mc_launcher import routes_download as _routes_download  # noqa: F401
     from mc_launcher import routes_launch as _routes_launch  # noqa: F401
     from mc_launcher import routes_modpack as _routes_modpack  # noqa: F401
+    from mc_launcher import routes_crash as _routes_crash  # noqa: F401
 
 
 def _business_error(message: str) -> RpcError:
     return RpcError(REQUEST_FAILED, message)
+
+
+# The routes register when the package is first used, not when an instance
+# activates: a frame can only call them after the backend started, but the
+# Handler must answer the same set whether or not activate has run.
+def ensure_routes() -> None:
+    """Register the frame methods once."""
+    if ROUTES:
+        return
+    load_routes()

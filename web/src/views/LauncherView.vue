@@ -22,6 +22,7 @@ const message = ref("");
 const failed = ref(false);
 const busy = ref(false);
 const selected = ref("");
+const crash = ref<{ reason: string; logTail: string[] } | null>(null);
 
 const folder = computed(() => state.value?.folders?.selected ?? "");
 const running = computed(() => Boolean(state.value?.launch?.running));
@@ -45,6 +46,19 @@ async function launch(): Promise<void> {
   message.value = answer.error || t("notices.launching");
 }
 
+async function inspectCrash(): Promise<void> {
+  const status = await attempt<{ running: boolean; instanceId: string; logTail: string[] }>(
+    "launch.status",
+    {},
+  );
+  if (!status.value?.instanceId) return;
+  const answer = await attempt<{ reason: string; logTail: string[] }>("crash.analyze", {
+    instanceId: status.value.instanceId,
+    log: status.value.logTail,
+  });
+  if (answer.value) crash.value = answer.value;
+}
+
 onMounted(async () => {
   await startState();
   await load();
@@ -61,6 +75,12 @@ onMounted(async () => {
       </button>
     </div>
     <InfoBar v-if="message" :open="true" :severity="failed ? 'error' : 'info'" :message="message" />
+    <InfoBar
+      v-if="crash?.reason"
+      :open="true"
+      severity="error"
+      :message="crash.reason"
+    />
     <AccountPicker />
     <LoadingState v-if="busy" :text="t('panel.ready')" />
     <EmptyState
@@ -69,5 +89,11 @@ onMounted(async () => {
       :text="t('panel.noFolderHelp')"
     />
     <VersionCardList v-else :cards="cards" />
+    <div v-if="crash?.logTail?.length" class="card-list surface-card">
+      <div class="row">
+        <span class="grow quiet">{{ crash.logTail.slice(-3).join(" ") }}</span>
+        <button class="btn btn-sm btn-subtle" @click="inspectCrash">↻</button>
+      </div>
+    </div>
   </div>
 </template>
