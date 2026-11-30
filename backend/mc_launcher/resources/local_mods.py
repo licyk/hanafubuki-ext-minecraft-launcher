@@ -106,3 +106,19 @@ def _size(path: str) -> int:
 
 def is_mod_name(name: str) -> bool:
     return bool(re.search(r"\.(jar|zip|litemod)(\.disabled|\.old)?$", name, re.IGNORECASE))
+
+
+FOLDERS = {
+    "mod": "mods",
+    "resourcepack": "resourcepacks",
+    "shader": "shaderpacks",
+    "datapack": "datapacks",
+}
+
+
+def target_path(model, kind: str, name: str) -> str:
+    """Where a downloaded resource belongs in a version, by its kind."""
+    folder = FOLDERS.get(kind, "mods")
+    directory = os.path.join(model.game_path, folder)
+    os.makedirs(directory, exist_ok=True)
+    return os.path.join(directory, name)

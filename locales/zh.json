@@ -83,7 +83,8 @@
     ,"notAModpack": "{error} 不是可读取的压缩包。",
     "unknownModpack": "该压缩包不是启动器可识别的整合包。",
     "targetNotEmpty": "{path} 中已有文件。",
-    "modpackPathRequired": "请先选择整合包压缩包。"
+    "modpackPathRequired": "请先选择整合包压缩包。",
+    "curseforgeKey": "请在启动器设置中填写 CurseForge API 密钥后才能搜索 CurseForge。"
   },
   "settings": {
     "title": "Minecraft 启动器",

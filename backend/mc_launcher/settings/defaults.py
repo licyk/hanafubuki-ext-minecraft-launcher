@@ -10,6 +10,10 @@ from typing import Any
 
 # key -> (default, kind); kind is "bool" | "int" | "str" | "json"
 GLOBAL: dict[str, tuple[Any, str]] = {
+    # credentials and network, entered in the extension's settings page
+    "CurseForgeKey": ("", "str"),
+    "MicrosoftClientId": ("", "str"),
+    "Proxy": ("", "str"),
     # folders
     "LaunchFolders": ("", "str"),
     "LaunchFolderSelect": ("", "str"),

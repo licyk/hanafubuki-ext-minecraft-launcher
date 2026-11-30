@@ -83,7 +83,8 @@
     ,"notAModpack": "{error} is not a readable archive.",
     "unknownModpack": "This archive is not a modpack the launcher recognizes.",
     "targetNotEmpty": "{path} already holds files.",
-    "modpackPathRequired": "Choose the modpack archive first."
+    "modpackPathRequired": "Choose the modpack archive first.",
+    "curseforgeKey": "Set a CurseForge API key in the launcher's settings to search CurseForge."
   },
   "settings": {
     "title": "Minecraft launcher",

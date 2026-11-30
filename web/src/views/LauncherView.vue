@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { EmptyState, InfoBar, LoadingState, RefreshButton } from "@hanafubuki/extension-sdk/ui";
+import { BaseTabs, EmptyState, InfoBar, LoadingState, RefreshButton } from "@hanafubuki/extension-sdk/ui";
 import { attempt } from "../api/client";
 import { launcherState, refresh, startState } from "../api/state";
 import { useText } from "../i18n";
 import VersionCardList from "../components/instance/VersionCardList.vue";
 import AccountPicker from "../components/launch/AccountPicker.vue";
+import DownloadView from "./DownloadView.vue";
 
 interface Card {
   name: string;
@@ -23,6 +24,11 @@ const failed = ref(false);
 const busy = ref(false);
 const selected = ref("");
 const crash = ref<{ reason: string; logTail: string[] } | null>(null);
+const section = ref("launch");
+const sections = [
+  { value: "launch", label: "Launch" },
+  { value: "download", label: "Download" },
+];
 
 const folder = computed(() => state.value?.folders?.selected ?? "");
 const running = computed(() => Boolean(state.value?.launch?.running));
@@ -67,6 +73,9 @@ onMounted(async () => {
 
 <template>
   <div class="page">
+    <BaseTabs v-model="section" :items="sections" label="sections" selection-mode="radio" />
+    <DownloadView v-if="section === 'download'" />
+    <template v-else>
     <div class="row">
       <span class="grow quiet">{{ folder || t("panel.noFolder") }}</span>
       <RefreshButton :label="t('panel.ready')" @click="load" />
@@ -95,5 +104,6 @@ onMounted(async () => {
         <button class="btn btn-sm btn-subtle" @click="inspectCrash">↻</button>
       </div>
     </div>
+    </template>
   </div>
 </template>

@@ -259,6 +259,7 @@ def load_routes() -> None:
     from mc_launcher import routes_launch as _routes_launch  # noqa: F401
     from mc_launcher import routes_modpack as _routes_modpack  # noqa: F401
     from mc_launcher import routes_crash as _routes_crash  # noqa: F401
+    from mc_launcher import routes_resources as _routes_resources  # noqa: F401
 
 
 def _business_error(message: str) -> RpcError:
