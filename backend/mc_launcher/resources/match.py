@@ -51,12 +51,22 @@ def _attach_modrinth(container, entries: list[dict[str, Any]]) -> int:
         if entry is None or not isinstance(version, dict):
             continue
         project_id = str(version.get("project_id") or "")
+        files = version.get("files") or []
+        primary = next(
+            (entry for entry in files if isinstance(entry, dict) and entry.get("primary")),
+            files[0] if files else {},
+        )
+        hashes = (primary.get("hashes") or {}) if isinstance(primary, dict) else {}
         entry["online"] = {
             "platform": "modrinth",
             "projectId": project_id,
             "versionId": version.get("id") or "",
             "name": version.get("name") or "",
             "versionNumber": version.get("version_number") or "",
+            "url": str(primary.get("url") or "") if isinstance(primary, dict) else "",
+            "fileName": str(primary.get("filename") or "") if isinstance(primary, dict) else "",
+            "sha1": str(hashes.get("sha1") or "") if isinstance(hashes, dict) else "",
+            "size": int(primary.get("size") or -1) if isinstance(primary, dict) else -1,
         }
         if project_id and project_id not in projects:
             projects.append(project_id)
@@ -123,12 +133,21 @@ def _attach_curseforge(container, entries: list[dict[str, Any]]) -> int:
         if entry is None:
             continue
         file_info = match.get("file") or {}
+        hashes = {
+            item.get("algo"): item.get("value")
+            for item in file_info.get("hashes") or []
+            if isinstance(item, dict)
+        }
         entry["online"] = {
             "platform": "curseforge",
             "projectId": str(file_info.get("modId") or ""),
             "versionId": str(file_info.get("id") or ""),
             "name": file_info.get("displayName") or "",
             "versionNumber": file_info.get("fileName") or "",
+            "url": str(file_info.get("downloadUrl") or ""),
+            "fileName": str(file_info.get("fileName") or ""),
+            "sha1": str(hashes.get(1) or hashes.get("1") or ""),
+            "size": int(file_info.get("fileLength") or -1),
         }
         count += 1
     return count

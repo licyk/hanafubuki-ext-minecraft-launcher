@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { BaseSwitch, FormField, FormSection, InfoBar, LoadingState, RefreshButton } from "@hanafubuki/extension-sdk/ui";
+import {
+  BaseInput,
+  BaseSwitch,
+  BaseTextarea,
+  FormField,
+  FormSection,
+  InfoBar,
+  LoadingState,
+  PathInput,
+  RefreshButton,
+} from "@hanafubuki/extension-sdk/ui";
 import { attempt } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
@@ -55,6 +65,26 @@ onMounted(load);
       </FormField>
       <FormField :label="t('parameters.isolationHelp')">
         <span class="quiet">{{ t("parameters.isolationHelp") }}</span>
+      </FormField>
+      <FormField :label="t('parameters.javaRange')">
+        <BaseInput
+          :model-value="String(values.VersionArgumentJavaRange ?? '')"
+          @update:model-value="(next: string | number | null) => patch('VersionArgumentJavaRange', String(next ?? ''))"
+        />
+      </FormField>
+      <FormField :label="t('parameters.javaPath')">
+        <PathInput
+          :model-value="String(values.VersionArgumentJavaSelect ?? '')"
+          kind="file"
+          browse-label="…"
+          @update:model-value="(next: string | null) => patch('VersionArgumentJavaSelect', next ?? '')"
+        />
+      </FormField>
+      <FormField :label="t('settings.title')">
+        <BaseTextarea
+          :model-value="String(values.VersionAdvanceJvm ?? '')"
+          @update:model-value="(next: string) => patch('VersionAdvanceJvm', next)"
+        />
       </FormField>
     </FormSection>
     <JavaListEditor v-if="!busy" />

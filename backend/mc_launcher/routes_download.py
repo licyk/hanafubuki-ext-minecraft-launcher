@@ -152,3 +152,27 @@ def mods_check_updates(backend, frame: str, params: dict[str, Any], context: dic
 
     matched = match.attach_online(backend.container, model, entries)
     return {"mods": entries, "matched": matched}
+
+
+@route("mods.update")
+def mods_update(backend, frame: str, params: dict[str, Any], context: dict[str, Any]):
+    from mc_launcher.instance import registry
+    from mc_launcher.resources import local_mods
+
+    model = registry.find(backend.container, str(context.get("instanceId") or ""))
+    if model is None:
+        raise RpcError(REQUEST_FAILED, backend.container.text("errors.unknownInstance"))
+    path = params.get("path")
+    if not isinstance(path, str):
+        raise RpcError(INVALID_PARAMS, "`path` is not text")
+    entries = local_mods.scan(model)
+    entry = next((item for item in entries if item["path"] == path), None)
+    if entry is None:
+        raise RpcError(REQUEST_FAILED, backend.container.text("errors.modNotFound"))
+    if not entry.get("online"):
+        raise RpcError(REQUEST_FAILED, backend.container.text("errors.modNotMatched"))
+    try:
+        target = local_mods.queue_update(backend.container, model, entry)
+    except ValueError as error:
+        raise RpcError(REQUEST_FAILED, str(error)) from error
+    return {"queued": target}

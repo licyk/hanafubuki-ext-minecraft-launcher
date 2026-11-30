@@ -22,6 +22,7 @@ const t = useText();
 const detail = ref<Detail | null>(null);
 const busy = ref(false);
 const error = ref("");
+const message = ref("");
 
 const instanceId = computed(() => currentInstance());
 
@@ -45,6 +46,14 @@ async function load(): Promise<void> {
   detail.value = answer.value;
 }
 
+async function manage(operation: string): Promise<void> {
+  const answer = await attempt<string | { folder: string }>("instances.manage", {
+    instanceId: instanceId.value,
+    operation,
+  });
+  message.value = answer.error || (typeof answer.value === "string" ? answer.value : "");
+}
+
 onMounted(load);
 </script>
 
@@ -63,5 +72,11 @@ onMounted(load);
         <dd>{{ row.value }}</dd>
       </template>
     </dl>
+    <InfoBar v-if="message" :open="true" severity="info" :message="message" />
+    <div class="row">
+      <button class="btn" @click="manage('fix-files')">{{ t("components.core") }}</button>
+      <button class="btn" @click="manage('export-script')">{{ t("steps.versionJson") }}</button>
+      <button class="btn btn-subtle" @click="manage('open-folder')">{{ t("components.game") }}</button>
+    </div>
   </div>
 </template>

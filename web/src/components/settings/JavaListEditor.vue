@@ -56,7 +56,7 @@ onMounted(load);
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
     <div class="row">
       <PathInput v-model="manualPath" kind="file" browse-label="…" class="grow" />
-      <button class="btn" :disabled="!manualPath" @click="add">{{ t("javaPath") }}</button>
+      <button class="btn" :disabled="!manualPath" @click="add">{{ t("parameters.javaPath") }}</button>
     </div>
     <EmptyState v-if="!entries.length" :title="t('errors.noJava')" text="" />
     <div v-else class="card-list">

@@ -84,7 +84,9 @@
     "unknownModpack": "This archive is not a modpack the launcher recognizes.",
     "targetNotEmpty": "{path} already holds files.",
     "modpackPathRequired": "Choose the modpack archive first.",
-    "curseforgeKey": "Set a CurseForge API key in the launcher's settings to search CurseForge."
+    "curseforgeKey": "Set a CurseForge API key in the launcher's settings to search CurseForge.",
+    "modNotFound": "That mod is no longer in the folder.",
+    "modNotMatched": "That mod has no online project to update from."
   },
   "settings": {
     "title": "Minecraft launcher",

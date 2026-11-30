@@ -97,6 +97,32 @@ def check_updates(container, model) -> str:
     return container.text("notices.modsChecked", count=updated)
 
 
+def queue_update(container, model, entry: dict[str, Any]) -> str:
+    """Queue the newer file of one matched mod and remove the old one when it lands."""
+    online = entry.get("online") or {}
+    url = online.get("url") or ""
+    name = online.get("fileName") or online.get("versionNumber") or entry["file"]
+    if not url or not name:
+        raise ValueError("the matched project names no downloadable file")
+    target = os.path.join(os.path.dirname(entry["path"]), _updated_name(entry["file"], name))
+    container.downloads.enqueue(
+        title=entry.get("title") or entry["name"],
+        url=url,
+        path=target,
+        sha1=str(online.get("sha1") or ""),
+        size=int(online.get("size") or -1),
+    )
+    return target
+
+
+def _updated_name(current: str, newest: str) -> str:
+    """Keep the old file's extension when the new name lacks one."""
+    if os.path.splitext(newest)[1]:
+        return newest
+    _, extension = os.path.splitext(current)
+    return newest + extension
+
+
 def _size(path: str) -> int:
     try:
         return os.path.getsize(path)
