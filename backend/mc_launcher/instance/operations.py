@@ -35,9 +35,18 @@ def manage(
     if operation == "open-folder":
         return {"folder": model.game_path}
     if operation == "install-modpack":
-        return container.text("notices.modpackHint")
+        path = str(values.get("path") or "")
+        if not path:
+            raise RpcError(-32602, container.text("errors.modpackPathRequired"))
+        from mc_launcher.download import modpack_install
+
+        result = modpack_install.install(container, path, model.core, overwrite=bool(values.get("overwrite")))
+        return container.text("notices.modpackInstalled", count=result["copied"])
     if operation == "export-modpack":
-        return container.text("notices.exportHint")
+        from mc_launcher.resources import export
+
+        path = export.export_modpack(container, model, str(values.get("path") or ""))
+        return container.text("notices.modpackExported", path=path)
     raise RpcError(-32602, f"no operation `{operation}`")
 
 

@@ -80,6 +80,10 @@
     "msXsts": "Xbox Live refused the sign-in (code {code}).",
     "msMinecraft": "Minecraft services refused the sign-in.",
     "msProfile": "This account has no Minecraft profile; create one on minecraft.net."
+    ,"notAModpack": "{error} is not a readable archive.",
+    "unknownModpack": "This archive is not a modpack the launcher recognizes.",
+    "targetNotEmpty": "{path} already holds files.",
+    "modpackPathRequired": "Choose the modpack archive first."
   },
   "settings": {
     "title": "Minecraft launcher",
@@ -105,6 +109,8 @@
     "modsChecked": "{count} mods were matched with an online project.",
     "modpackHint": "Install a modpack by adding its folder or choosing its version.",
     "exportHint": "Export this version as a Modrinth modpack.",
+    "modpackInstalled": "{count} files were copied from the modpack.",
+    "modpackExported": "The modpack was written to {path}.",
     "releaseNewest": "The newest release is installed."
   },
   "tasks": {

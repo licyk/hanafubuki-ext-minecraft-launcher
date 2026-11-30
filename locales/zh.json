@@ -80,6 +80,10 @@
     "msXsts": "Xbox Live 拒绝登录（代码 {code}）。",
     "msMinecraft": "Minecraft 服务拒绝登录。",
     "msProfile": "该账号没有 Minecraft 档案，请先在 minecraft.net 创建。"
+    ,"notAModpack": "{error} 不是可读取的压缩包。",
+    "unknownModpack": "该压缩包不是启动器可识别的整合包。",
+    "targetNotEmpty": "{path} 中已有文件。",
+    "modpackPathRequired": "请先选择整合包压缩包。"
   },
   "settings": {
     "title": "Minecraft 启动器",
@@ -105,6 +109,8 @@
     "modsChecked": "已匹配 {count} 个 Mod 的在线工程。",
     "modpackHint": "可通过添加文件夹或选择版本安装整合包。",
     "exportHint": "把该版本导出为 Modrinth 整合包。",
+    "modpackInstalled": "已从整合包复制 {count} 个文件。",
+    "modpackExported": "整合包已写入 {path}。",
     "releaseNewest": "已是最新正式版。"
   },
   "tasks": {
