@@ -1,0 +1,23 @@
+# Minecraft 启动器 for Hanafubuki
+
+把 [Plain Craft Launcher 2（PCL）](https://github.com/Meloong-Git/PCL) 的功能与界面
+一比一移植到 [Hanafubuki](https://github.com/licyk/Hanafubuki) 的扩展中：后端是
+Python（Hanafubuki 托管 Python 上的 Kardia 进程 guest），界面是运行在沙箱 frame
+里的 Vue 页面，复用 Hanafubuki 提供给扩展的公开组件与界面套件，缺少的部分自行实现。
+
+**当前阶段：代码分析与方案编写，尚未开始实现。** 所有文档在 [`docs/`](docs/)：
+
+| 文档 | 内容 |
+| --- | --- |
+| [01-hanafubuki-extension-mechanics.md](docs/01-hanafubuki-extension-mechanics.md) | Hanafubuki 的扩展机制、协议、宿主 API、实例类型、frame 与组件包 |
+| [02-reference-extensions.md](docs/02-reference-extensions.md) | 两个参考扩展（portable-downloader、deepseek-harness）的实现模式与 SDK 能力 |
+| [03-pcl-overview.md](docs/03-pcl-overview.md) | PCL 的整体架构、代码分布、页面栈与移植边界 |
+| [04-pcl-launch-subsystem.md](docs/04-pcl-launch-subsystem.md) | PCL 启动子系统：版本扫描、Java、账号、参数、进程、崩溃分析 |
+| [05-pcl-download-subsystem.md](docs/05-pcl-download-subsystem.md) | PCL 下载与资源子系统：ModNet、下载队列、CurseForge/Modrinth、整合包 |
+| [06-pcl-instance-and-settings.md](docs/06-pcl-instance-and-settings.md) | PCL 实例管理、设置系统、Mod 管理、导出、联机 |
+| [07-pcl-shell-and-ui-kit.md](docs/07-pcl-shell-and-ui-kit.md) | PCL 应用骨架、主窗口、UI 组件库与全局模块 |
+| [08-implementation-plan.md](docs/08-implementation-plan.md) | 实现计划：范围、架构决策、模块划分、里程碑 |
+
+## 许可
+
+待定。PCL 的源代码许可见其仓库中的 `LICENCE`。
