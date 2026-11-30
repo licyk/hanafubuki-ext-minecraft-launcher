@@ -34,6 +34,25 @@ def manage(
         return check_updates(container, model)
     if operation == "open-folder":
         return {"folder": model.game_path}
+    if operation == "install-loader":
+        loader = str(values.get("loader") or "")
+        loader_version = str(values.get("version") or "")
+        if not loader or not loader_version:
+            raise RpcError(-32602, container.text("issues.loaderVersionRequired"))
+        from mc_launcher.download import loader_install
+
+        plan = loader_install.plan(container, model, loader, loader_version, values)
+        if plan["kind"] == "profile":
+            path = loader_install.write_profile(model.core, plan["name"], plan["json"])
+            return container.text("notices.loaderProfileWritten", path=path)
+        if plan.get("downloads"):
+            first = plan["downloads"][0]
+            target = os.path.join(container.data_dir, "loaders", os.path.basename(str(first["url"])))
+            container.downloads.enqueue(
+                title=plan["name"], url=str(first["url"]), path=target
+            )
+            return container.text("notices.loaderQueued", name=plan["name"])
+        return plan.get("notice") or ""
     if operation == "install-modpack":
         path = str(values.get("path") or "")
         if not path:

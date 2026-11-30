@@ -87,6 +87,7 @@
     "curseforgeKey": "请在启动器设置中填写 CurseForge API 密钥后才能搜索 CurseForge。",
     "modNotFound": "该 Mod 已不在文件夹中。",
     "modNotMatched": "该 Mod 没有可更新来源。"
+    ,"loaderProfile": "无法读取加载器配置：{error}"
   },
   "settings": {
     "title": "Minecraft 启动器",
@@ -114,6 +115,11 @@
     "exportHint": "把该版本导出为 Modrinth 整合包。",
     "modpackInstalled": "已从整合包复制 {count} 个文件。",
     "modpackExported": "整合包已写入 {path}。",
+    "loaderProfileWritten": "加载器配置已写入 {path}。",
+    "loaderQueued": "已加入 {name} 的安装。",
+    "forgeInstaller": "Forge 与 NeoForge 使用自己的安装器，文件已加入下载。",
+    "optifineInstaller": "OptiFine 使用自己的安装器，压缩包已加入下载。",
+    "liteloaderManual": "LiteLoader 没有无人值守安装器，请手动安装。",
     "releaseNewest": "已是最新正式版。"
   },
   "tasks": {

@@ -87,6 +87,7 @@
     "curseforgeKey": "Set a CurseForge API key in the launcher's settings to search CurseForge.",
     "modNotFound": "That mod is no longer in the folder.",
     "modNotMatched": "That mod has no online project to update from."
+    ,"loaderProfile": "The loader profile could not be read: {error}"
   },
   "settings": {
     "title": "Minecraft launcher",
@@ -114,6 +115,11 @@
     "exportHint": "Export this version as a Modrinth modpack.",
     "modpackInstalled": "{count} files were copied from the modpack.",
     "modpackExported": "The modpack was written to {path}.",
+    "loaderProfileWritten": "The loader profile was written to {path}.",
+    "loaderQueued": "{name} was queued for installation.",
+    "forgeInstaller": "Forge and NeoForge run their own installer; the files are queued.",
+    "optifineInstaller": "OptiFine runs its own installer; the archive is queued.",
+    "liteloaderManual": "LiteLoader has no unattended installer; install it by hand.",
     "releaseNewest": "The newest release is installed."
   },
   "tasks": {
