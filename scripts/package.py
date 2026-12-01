@@ -24,6 +24,7 @@ INCLUDED = (
     "hanafubuki-extension.toml",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "requirements.txt",
     "backend",
     "types",

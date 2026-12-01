@@ -54,4 +54,9 @@ python scripts/package.py              # dist/<id>-<version>.zip 与 latest.json
 
 ## 许可
 
-待定。PCL 的源代码许可见其仓库中的 `LICENCE`。
+本项目自己的代码按 GNU GPL v3.0 only 发布，见 [`LICENSE`](LICENSE)。
+
+功能与界面移植自 [Plain Craft Launcher 2](https://github.com/Meloong-Git/PCL)，
+而 PCL **不是**以 GPL 发布的——它用《PCL 分发有限许可》与《PCL 存储库合理使用指南》。
+因此 GPL 只覆盖本项目自己编写的代码，PCL 的条款独立适用；按该指南本项目属于"重度使用"，
+尚有几项义务未落实。**发布前请先读 [`NOTICE`](NOTICE)。**
