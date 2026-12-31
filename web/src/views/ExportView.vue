@@ -45,24 +45,24 @@ onMounted(() => {
   <div class="page">
     <div class="row">
       <span class="grow quiet">{{ instanceId }}</span>
-      <RefreshButton :label="t('panel.ready')" @click="run" />
+
     </div>
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
     <InfoBar :open="true" severity="info" :message="t('notices.exportHint')" />
     <div class="row">
       <PathInput v-model="target" kind="file" browse-label="…" class="grow" />
-      <button class="btn btn-primary" :disabled="busy" @click="run">
-        {{ t("notices.modpackExported", { path: "" }) }}
+      <button class="btn btn-primary" :disabled="busy || !target.trim()" @click="run">
+        {{ t("native.export") }}
       </button>
     </div>
     <label class="row">
       <BaseSwitch v-model="includeAssets" />
-      <span class="quiet">{{ t("steps.versionJson") }}</span>
+      <span class="quiet">{{ t("native.includeAssets") }}</span>
     </label>
     <div v-if="answer" class="card-list surface-card">
       <div class="row">
         <StatusBadge :label="answer.index.name" />
-        <span class="quiet">{{ answer.path }}</span>
+        <span class="quiet">{{ t("notices.modpackExported",{path:answer.path}) }}</span>
       </div>
       <div v-for="entry in dependencies" :key="entry.key" class="row">
         <span class="quiet">{{ entry.key }}</span>

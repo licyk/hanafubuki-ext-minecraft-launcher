@@ -18,17 +18,16 @@ def versions_list(backend, frame: str, params: dict[str, Any], context: dict[str
     container = backend.container
     folders = container.folders
     entries = folders.versions()
-    from mc_launcher.instance import cache
     from mc_launcher.instance import cards as card_groups
 
-    stamp = cache.signature(entries)
-    if not params.get("refresh"):
-        cached = cache.read(container.data_dir, folders.current())
-        if cached and cached.get("signature") == stamp:
-            return {"cards": cached["cards"], "folder": folders.current(), "cached": True}
+    registered = registry.list_all(container)
+    by_path = {}
+    for model in registered:
+        for path in (model.root, model.core):
+            by_path[os.path.normcase(os.path.abspath(path))] = model
     cards: list[dict[str, Any]] = []
     for entry in entries:
-        instance = _instance_for_folder(container, entry["path"])
+        instance = by_path.get(os.path.normcase(os.path.abspath(entry["path"])))
         if instance is None:
             cards.append(
                 {
@@ -46,9 +45,13 @@ def versions_list(backend, frame: str, params: dict[str, Any], context: dict[str
         card = instance.card(container.settings)
         card["registered"] = True
         cards.append(card)
-    ordered = card_groups.grouped(cards)
-    cache.write(container.data_dir, folders.current(), stamp, ordered)
-    return {"cards": ordered, "folder": folders.current(), "cached": False}
+    seen = {card["id"] for card in cards if card.get("id")}
+    for instance in registered:
+        if instance.instance_id not in seen:
+            card = instance.card(container.settings)
+            card["registered"] = True
+            cards.append(card)
+    return {"cards": card_groups.grouped(cards), "folder": folders.current(), "cached": False}
 
 
 @route("versions.detail")
@@ -140,13 +143,27 @@ def versions_import(backend, frame: str, params: dict[str, Any], context: dict[s
     path = os.path.join(root, "versions", name)
     if not os.path.isdir(path):
         raise RpcError(REQUEST_FAILED, container.text("errors.noVersion", name=name))
-    return import_folder(container, path, name)
+    return import_folder(container, path, name, params.get("gamePath"))
 
 
-def import_folder(container, path: str, name: str) -> dict[str, Any]:
+def import_folder(container, path: str, name: str, game_path: str | None = None) -> dict[str, Any]:
     """Import one version folder through the host, as a ready instance."""
-    isolation = container.settings.get_int("LaunchArgumentIndieV2")
-    game = path if isolation else os.path.dirname(os.path.dirname(path))
+    # Host v0.5.0 forbids a component equal to or containing core; both classic
+    # layouts (.minecraft root and root-isolated version) violate that rule.
+    # An existing, explicitly chosen game directory or conventional isolated
+    # child can be represented safely. Never move or duplicate game data.
+    from pathlib import Path
+    core = Path(path).resolve()
+    if not game_path:
+        game_path = str(core / "game")
+    candidate = Path(game_path) if isinstance(game_path, str) else None
+    if candidate is None or not candidate.is_absolute() or not candidate.is_dir():
+        raise RpcError(INVALID_PARAMS, container.text("native.gamePathRequired"))
+    resolved = candidate.resolve()
+    if resolved == core or resolved in core.parents:
+        raise RpcError(INVALID_PARAMS, container.text("native.gamePathRequired"))
+    isolation = resolved.is_relative_to(core)
+    game = str(resolved)
     java_dir = os.path.join(path, "java")
     component_paths = {"core": path, "game": game}
     if os.path.isdir(java_dir):

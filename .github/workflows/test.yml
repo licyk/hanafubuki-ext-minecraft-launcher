@@ -1,0 +1,37 @@
+name: Verify extension
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backend:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+  native-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: oven-sh/setup-bun@v2
+      - run: npm install --no-audit --no-fund
+        working-directory: web
+      - run: bun run check && bun run test && bun run build && bun run test:bundle
+        working-directory: web
+      - run: python -m pip install -r requirements.txt pytest jsonschema
+      - run: python scripts/package.py
+      - run: python -m pytest -q tests/test_package.py

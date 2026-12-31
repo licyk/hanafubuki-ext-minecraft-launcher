@@ -3,6 +3,7 @@ import { BaseSelectableList } from "../../nativeUi";
 import { computed } from "vue";
 
 interface Card {
+  id?: string;
   name: string;
   version: string;
   state: string;
@@ -15,7 +16,7 @@ const selected = defineModel<string>("selected", { default: "" });
 
 const items = computed(() =>
   props.cards.map((card) => ({
-    value: card.name,
+    value: card.id||card.name,
     label: card.name,
     info: [card.version, card.state].filter(Boolean).join(" · "),
     description: [card.version, card.state].filter(Boolean).join(" · "),

@@ -67,7 +67,7 @@ onMounted(load);
     <BaseTabs v-model="filter" :items="tabs" label="filters" selection-mode="radio" />
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
     <LoadingState v-if="busy" :text="t('panel.ready')" />
-    <EmptyState v-else-if="!shown.length" :title="t('notices.noMods')" :text="t('panel.noFolderHelp')" />
+    <EmptyState v-else-if="!shown.length" :title="t('notices.noMods')" :text="t('native.emptyMods')" />
     <div v-else class="card-list">
       <ModItem v-for="mod in shown" :key="mod.path" :mod="mod" @toggle="toggle(mod)" />
     </div>

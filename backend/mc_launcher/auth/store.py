@@ -74,6 +74,7 @@ class AccountStore:
         if not cleaned:
             raise RpcError(-32602, "`name` is empty")
         self.container.settings.set("LoginLegacyName", cleaned)
+        self.container.settings.set("LoginMsSelected", cleaned)
         self.container.settings.set("LoginType", 0)
         return {"name": cleaned, "uuid": offline.offline_uuid(cleaned), "type": "legacy"}
 
@@ -89,12 +90,12 @@ class AccountStore:
             "type": account.get("type") or "ms",
             "uuid": account.get("uuid") or "",
         }
-        self.container.settings.set("LoginMsJson", entries)
-        self.container.settings.set("LoginMsSelected", name)
         if token:
             self.container.host.credentials_set(name, "accessToken", token)
         if account.get("refreshToken"):
             self.container.host.credentials_set(name, "refreshToken", account["refreshToken"])
+        self.container.settings.set("LoginMsJson", entries)
+        self.container.settings.set("LoginMsSelected", name)
         return {"name": name}
 
     def remove(self, name: str) -> None:

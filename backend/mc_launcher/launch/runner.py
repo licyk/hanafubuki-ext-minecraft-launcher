@@ -61,7 +61,9 @@ class LaunchRunner:
             self._stage = "ended"
         status = params.get("status") or "exited"
         code = params.get("exitCode")
-        if status == "exited" and code in (0, None):
+        if status == "cancelled":
+            self.container.events.notify(self.container.text("notices.stopping"))
+        elif status == "exited" and code in (0, None):
             self.container.events.notify(self.container.text("notices.gameEnded"))
         else:
             self.container.events.notify(
@@ -69,7 +71,8 @@ class LaunchRunner:
             )
         self.container.tasks.finish(self._task_id, "cancelled" if status == "cancelled" else "completed" if status == "exited" and code in (0, None) else "failed",
                                      params.get("error"))
-        self._analyze_crash()
+        if status != "cancelled" and code not in (0, None):
+            self._analyze_crash()
         self.container.events.poke()
 
     def stop(self) -> None:
@@ -110,7 +113,7 @@ class LaunchRunner:
 
         container = self.container
         with self._lock:
-            if self._running:
+            if self._running or self._process is not None:
                 raise RpcError(-32003, container.text("errors.alreadyLaunching"))
             self._running = True
             self._stopping = False

@@ -55,10 +55,6 @@ class MinecraftApp(ExtensionApp):
             raise RpcError(INVALID_PARAMS, "Not a Minecraft instance")
         if context.get("instanceId") and params.get("instanceId") and context["instanceId"] != params["instanceId"]:
             raise RpcError(INVALID_PARAMS, "Scope mismatch")
-        if method == "home.status":
-            return self.backend.panel_query(self.bridge, "launch", "status", context)
-        if method == "home.action":
-            return self.backend.panel_action(self.bridge, "launch", params.get("action"), params, context)
         return self.backend.frame_call(self.bridge, frame, method, params, context)
 
     def provider(self, hook, data):

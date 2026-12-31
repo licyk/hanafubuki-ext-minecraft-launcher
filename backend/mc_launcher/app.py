@@ -21,8 +21,6 @@ REQUIRED_METHODS = frozenset(
         "frame_call",
         "ui_state",
         "ui_call",
-        "panel_query",
-        "panel_action",
         "validate_spec",
         "install_plan",
         "launch_options",
@@ -119,26 +117,6 @@ class Backend:
         if handler is None:
             raise RpcError(INVALID_PARAMS, f"no method `{method}`")
         return handler(self, frame, params, context)
-
-    def panel_query(
-        self, host: Host, panel: str, block: str, context: dict[str, Any]
-    ) -> dict[str, Any]:
-        from mc_launcher.panels import query_block
-
-        return query_block(self.container, panel, block, context or {})
-
-    def panel_action(
-        self,
-        host: Host,
-        panel: str,
-        action: str,
-        values: dict[str, Any],
-        context: dict[str, Any],
-        row: str | None = None,
-    ) -> str | None:
-        from mc_launcher.panels import run_action
-
-        return run_action(self.container, panel, action, values or {}, context or {}, row)
 
     # ---- the type this backend provides ----------------------------------
 
@@ -250,7 +228,6 @@ def load_routes() -> None:
     """Import the modules that register frame methods."""
     from mc_launcher import state as _state  # noqa: F401
     from mc_launcher.instance import routes as _instance_routes  # noqa: F401
-    from mc_launcher import panels as _panels  # noqa: F401
     from mc_launcher import routes_download as _routes_download  # noqa: F401
     from mc_launcher import routes_launch as _routes_launch  # noqa: F401
     from mc_launcher import routes_modpack as _routes_modpack  # noqa: F401

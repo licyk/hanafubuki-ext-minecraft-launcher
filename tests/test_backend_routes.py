@@ -83,7 +83,9 @@ def test_import_registers_the_version():
     root = os.path.join(host.data_dir, "mc")
     make_version_folder(root, "1.20.1", fixture("version-vanilla.json"))
     container.folders.add(root)
-    result = backend.frame_call(None, "launcher", "versions.import", {"name": "1.20.1"}, {})
+    game = os.path.join(root, "versions", "1.20.1", "game")
+    os.makedirs(game)
+    result = backend.frame_call(None, "launcher", "versions.import", {"name": "1.20.1", "gamePath": game}, {})
     assert result["id"].startswith("imported-")
     assert len(host.instances) == 1
 
@@ -98,7 +100,8 @@ def test_folders_add_and_select(tmp_path=None):
     assert any(folder["path"] == root for folder in listed["list"])
 
 
-def test_panel_answers_the_launch_block():
+def test_state_answers_native_home_status():
     backend, host, container = _backend()
-    block = backend.panel_query(None, "launch", "status", {})
-    assert block["severity"] in ("info", "warning", "success")
+    state = backend.frame_call(None, "launcher", "state", {}, {})
+    assert "folders" in state and "launch" in state
+    assert state["launch"]["running"] is False

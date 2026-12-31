@@ -34,7 +34,7 @@ const sections = [
 ];
 
 const folder = computed(() => state.value?.folders?.selected ?? "");
-const activeCard = computed(()=>cards.value.find(c=>c.name===selected.value));
+const activeCard = computed(()=>cards.value.find(c=>(c.id||c.name)===selected.value));
 const running = computed(() => Boolean(state.value?.launch?.running));
 
 async function load(): Promise<void> {
@@ -48,7 +48,7 @@ async function load(): Promise<void> {
   }
   failed.value = false;
   cards.value = answer.value?.cards ?? [];
-  if(!cards.value.some(c=>c.name===selected.value)) selected.value=cards.value[0]?.name??"";
+  if(!cards.value.some(c=>(c.id||c.name)===selected.value)) selected.value=cards.value[0]?.id || cards.value[0]?.name || "";
 }
 
 async function launch(): Promise<void> {
@@ -76,7 +76,9 @@ async function folderManual(){
   const result=await attempt("folders.add",{path});if(!result.error)await folderSelect(path);else{message.value=result.error;failed.value=true;}
 }
 async function importVersion(){
-  const result=await attempt("versions.import",{name:selected.value});
+  const gamePath=await getApi().ui.pickDirectory(t("native.gamePathRequired"),folder.value);
+  if(!gamePath)return;
+  const result=await attempt("versions.import",{name:activeCard.value?.name || "",gamePath});
   message.value=result.error;failed.value=Boolean(result.error);await load();
 }
 async function stop(){

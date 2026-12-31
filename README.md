@@ -1,16 +1,13 @@
-# Minecraft 启动器 for Hanafubuki
+# Minecraft Launcher for Hanafubuki
 
-把 [Plain Craft Launcher 2（PCL）](https://github.com/Meloong-Git/PCL) 的功能与界面
-移植到 [Hanafubuki](https://github.com/licyk/Hanafubuki) 的扩展中：后端是 Python
-（Hanafubuki 托管 Python 上的 Kardia 进程 guest），界面是运行在沙箱 frame 里的 Vue
-页面，复用 Hanafubuki 提供给扩展的公开组件与界面套件。
+Requires Hanafubuki 0.5.0 or newer (native extension v2). Domain implementation derives from Plain Craft Launcher 2, subject to the attribution and licensing terms in NOTICE. The launcher now uses the shared native Vue runtime and a private standalone Python SDK backend. Add a Minecraft root explicitly, import a version from the launcher or install via the host's Minecraft instance provider. Launch the desktop game from the native launcher (not a WebUI). Existing shared .minecraft game roots and version roots used directly as game roots cannot be registered by Hanafubuki 0.5.0, whose component policy forbids a game path equal to or containing the core. Choose an existing separate game directory, or the version/game child; the extension will not move user files. Host-created instances appear even without a custom folder. Microsoft device login opens through the host browser/auth bridge; credentials stay in the host keychain. Download and game tasks are reported to Task Center, with a private authenticated loopback stream for live state.
 
 ## 现在能做什么
 
 - **版本**：扫描 `.minecraft/versions`，按 PCL 的规则命名、识别加载器、分组排序，
   缓存卡片；把版本注册为 Hanafubuki 实例。
 - **启动**：Java 探测与需求推断、参数拼接（含 GC、编码、去重）、natives 解压、
-  `process.run` 启动、输出监视与崩溃原因判定。
+  `subprocess.Popen` 启动、输出监视与崩溃原因判定。
 - **下载**：移植的分段下载器（Range、续传、源切换、校验、取消），Mojang 版本清单、
   加载器列表、补全客户端/库/资源/natives。
 - **资源**：CurseForge 与 Modrinth 同时搜索、详情、下载到实例；本地 Mod 的指纹匹配
@@ -23,15 +20,17 @@
 ## 开发
 
 ```sh
-# 后端
-D:\Softwares\CPython\cpython-3.11.15-windows-x86_64-none\python.exe -m pip install -r requirements.txt pytest
-python -m pytest                       # 99 例
-
-# 前端（在 web/ 中）
-npm install && npm run build           # 类型检查后逐页构建到 ui/
-
-# 打包
-python scripts/package.py              # dist/<id>-<version>.zip 与 latest.json
+python -m pip install -r requirements.txt pytest jsonschema
+python -m pytest
+cd web
+npm install
+bun run check
+bun run test
+bun run build
+bun run test:bundle
+cd ..
+python scripts/package.py
+python -m pytest tests/test_package.py
 ```
 
 `npm install` 必须用 npm：开发链接读取仓库根，任何符号链接都会被拒绝

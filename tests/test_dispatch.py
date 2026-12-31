@@ -128,8 +128,13 @@ def test_instance_import_and_provider(service, monkeypatch):
     rpc("folders.add", {"path": str(root)})
     cards = rpc("versions.list")[1]["result"]["cards"]
     assert any(card["name"] == "1.20.1" for card in cards)
-    result = rpc("versions.import", {"name": "1.20.1"})[1]["result"]
+    assert rpc("versions.import", {"name": "1.20.1", "gamePath": str(root)})[0] == 400
+    game = root / "versions" / "1.20.1" / "game"
+    game.mkdir()
+    result = rpc("versions.import", {"name": "1.20.1", "gamePath": str(game)})[1]["result"]
     assert result["id"] == "test"
+    rpc("folders.remove", {"path": str(root)})
+    assert rpc("versions.list")[1]["result"]["cards"][0]["id"] == "test"
     assert rpc("instances.detail", {"instanceId": "test"})[1]["result"]["registered"]
     assert "instances.import" in calls
     prefix = f"/{app.capability}/provider/"

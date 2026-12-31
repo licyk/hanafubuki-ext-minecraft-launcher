@@ -9,6 +9,7 @@ interface Detail {
   id: string;
   name: string;
   root: string;
+  core: string;
   game: string;
   java: string;
   version: string;
@@ -32,7 +33,7 @@ const rows = computed(() => {
   return [
     { label: t("parameters.minecraftVersion"), value: detail.value.version || detail.value.name },
     { label: t("parameters.loaderType"), value: Object.keys(detail.value.loaders || {}).join(", ") || "vanilla" },
-    { label: t("components.core"), value: detail.value.root },
+    { label: t("components.core"), value: detail.value.core||detail.value.root },
     { label: t("components.game"), value: detail.value.game },
     { label: t("components.java"), value: detail.value.java || "—" },
   ];
@@ -52,7 +53,7 @@ async function manage(operation: string): Promise<void> {
     instanceId: instanceId.value,
     operation,
   });
-  message.value = answer.error || (typeof answer.value === "string" ? answer.value : "");
+  message.value = answer.error || (typeof answer.value === "string" ? answer.value : answer.value?.folder || "");
 }
 
 onMounted(load);
@@ -75,9 +76,9 @@ onMounted(load);
     </dl>
     <InfoBar v-if="message" :open="true" severity="info" :message="message" />
     <div class="row">
-      <button class="btn" @click="manage('fix-files')">{{ t("components.core") }}</button>
-      <button class="btn" @click="manage('export-script')">{{ t("steps.versionJson") }}</button>
-      <button class="btn btn-subtle" @click="manage('open-folder')">{{ t("components.game") }}</button>
+      <button class="btn" @click="manage('fix-files')">{{ t("native.repairFiles") }}</button>
+      <button class="btn" @click="manage('export-script')">{{ t("native.exportScript") }}</button>
+      <button class="btn btn-subtle" @click="manage('open-folder')">{{ t("native.gameFolder") }}</button>
     </div>
   </div>
 </template>
