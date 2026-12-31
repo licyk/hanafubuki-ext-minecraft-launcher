@@ -1,7 +1,0 @@
-{
-  "id": "launcher-settings",
-  "title": { "kind": "key", "key": "ext.io.github.licyk.minecraft-launcher.settings.title" },
-  "blocks": [
-    { "kind": "info", "id": "summary" }
-  ]
-}

@@ -1,55 +1,23 @@
+import { defineConfig, type Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
-import { defineConfig } from "vite";
+import * as hostVue from "vue";
+import { hanafubukiExtension } from "@hanafubuki/extension-sdk/vite";
 
-// One page per build, `--mode <page>`: each lands in `ui/<page>/`, because a
-// frame may load its own directory only. The host's modules stay as imports.
-const HOST_MODULES: Record<string, string> = {
-  "@hanafubuki/extension-sdk/frame": "../../__hanafubuki/frame.js",
-  "@hanafubuki/extension-sdk/ui": "../../__hanafubuki/ui.js",
-  vue: "../../__hanafubuki/vue.js",
-};
-
-export const PAGES = ["launcher", "overview", "settings", "mods", "export", "prompt"] as const;
-export type PageId = (typeof PAGES)[number];
-
-export default defineConfig(({ mode }) => {
-  const page: PageId = PAGES.find((name) => name === mode) ?? PAGES[0];
-  const depth = page === "launcher" ? "../" : "../../";
-  const modules: Record<string, string> = {
-    "@hanafubuki/extension-sdk/frame": depth + "__hanafubuki/frame.js",
-    "@hanafubuki/extension-sdk/ui": depth + "__hanafubuki/ui.js",
-    vue: depth + "__hanafubuki/vue.js",
-  };
+// Released host imports the native ESM URL without an import map; use its
+// installed shared Vue runtime, not a second copy, even in production builds.
+function sharedRuntime(): Plugin {
+  const names = Object.keys(hostVue).filter(k => /^[A-Za-z_$][\w$]*$/.test(k) && k !== "default");
   return {
-    base: "./",
-    plugins: [vue()],
-    resolve: {
-      // The host serves these; never bundle a second copy of Vue.
-      dedupe: ["vue"],
-    },
-    optimizeDeps: {
-      exclude: Object.keys(modules),
-    },
-    build: {
-      outDir: page === "launcher" ? "../ui" : `../ui/${page}`,
-      emptyOutDir: true,
-      modulePreload: false,
-      assetsDir: "",
-      rollupOptions: {
-        input: "index.html",
-        external: Object.keys(modules),
-        output: {
-          paths: modules,
-          entryFileNames: "[name].js",
-          chunkFileNames: "[name].js",
-          assetFileNames: "[name][extname]",
-          inlineDynamicImports: true,
-        },
-      },
-    },
-    test: {
-      include: ["src/**/*.test.ts"],
-      environment: "node",
+    name: "minecraft-shared-host-runtime", enforce: "pre",
+    configResolved(config) { config.build.rollupOptions.external = () => false; },
+    resolveId(id) { return id === "vue" ? "\0minecraft-host:vue" : undefined; },
+    load(id) {
+      if (id !== "\0minecraft-host:vue") return;
+      return `const mod = globalThis.__hanafubukiRuntime?.vue;\nif (!mod) throw Error("Missing Hanafubuki Vue runtime");\nexport const { ${names.join(", ")} } = mod;\nexport default mod;`;
     },
   };
+}
+export default defineConfig({
+  plugins: [sharedRuntime(), vue(), hanafubukiExtension({ manifest: "../extension.json" }) as unknown as Plugin],
+  build: { outDir: "../dist", emptyOutDir: false },
 });

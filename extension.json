@@ -1,0 +1,31 @@
+{
+  "$schema": "./web/node_modules/@hanafubuki/extension-sdk/schemas/extension.schema.json",
+  "id": "io.github.licyk.minecraft-launcher",
+  "name": {
+    "en": "Minecraft Launcher",
+    "zh": "Minecraft 启动器"
+  },
+  "version": "0.2.0",
+  "author": "licyk",
+  "license": "GPL-3.0-only",
+  "description": {
+    "en": "Ports Plain Craft Launcher 2 to Hanafubuki: versions, Java, accounts, launching, downloads, resources, instances and settings.",
+    "zh": "把 Plain Craft Launcher 2 移植到 Hanafubuki：版本、Java、账号、启动、下载、资源、实例与设置。"
+  },
+  "engines": {
+    "hanafubuki": ">=0.5.0"
+  },
+  "frontend": {
+    "entry": "dist/index.js",
+    "style": "dist/style.css"
+  },
+  "backend": {
+    "runtime": "python",
+    "entry": "backend/main.py",
+    "requirements": "requirements.txt",
+    "sdWebuiAllInOne": false
+  },
+  "update": {
+    "url": "https://github.com/licyk/hanafubuki-ext-minecraft-launcher/releases/latest/download/latest.json"
+  }
+}

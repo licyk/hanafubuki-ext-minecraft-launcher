@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { InfoBar, LoadingState, RefreshButton, StatusBadge } from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../api/client";
+import { InfoBar, LoadingState, RefreshButton, StatusBadge } from "../nativeUi";
+import { useClient } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
 
@@ -18,13 +18,14 @@ interface Detail {
   loaders: Record<string, string>;
 }
 
+const { attempt } = useClient();
 const t = useText();
 const detail = ref<Detail | null>(null);
 const busy = ref(false);
 const error = ref("");
 const message = ref("");
 
-const instanceId = computed(() => currentInstance());
+const instanceId = currentInstance();
 
 const rows = computed(() => {
   if (!detail.value) return [];

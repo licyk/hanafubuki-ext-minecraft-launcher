@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { BaseSwitch, InfoBar, PathInput, RefreshButton, StatusBadge } from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../api/client";
+import { BaseSwitch, InfoBar, PathInput, RefreshButton, StatusBadge } from "../nativeUi";
+import { useClient } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
 
@@ -10,8 +10,9 @@ interface ExportAnswer {
   index: { name: string; versionId: string; dependencies: Record<string, string> };
 }
 
+const { attempt } = useClient();
 const t = useText();
-const instanceId = computed(() => currentInstance());
+const instanceId = currentInstance();
 const target = ref("");
 const includeAssets = ref(false);
 const busy = ref(false);

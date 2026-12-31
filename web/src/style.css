@@ -1,25 +1,21 @@
-body {
-  margin: 0;
-}
-
-.page {
+.hf-minecraft .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-3, 12px);
   padding: var(--space-3, 12px);
 }
 
-.row {
+.hf-minecraft .row {
   display: flex;
   align-items: center;
   gap: var(--space-2, 8px);
 }
 
-.grow {
+.hf-minecraft .grow {
   flex: 1 1 auto;
 }
 
-.quiet {
+.hf-minecraft .quiet {
   color: var(--text-secondary);
   font-size: var(--type-caption, 12px);
 }

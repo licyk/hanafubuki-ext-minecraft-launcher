@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { StatusBadge } from "@hanafubuki/extension-sdk/ui";
+import { StatusBadge } from "../../nativeUi";
 
 interface Entry {
   platform: string;

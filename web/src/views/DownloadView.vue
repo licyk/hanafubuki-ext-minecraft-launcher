@@ -8,8 +8,8 @@ import {
   InfoBar,
   LoadingState,
   StatusBadge,
-} from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../api/client";
+} from "../nativeUi";
+import { useClient } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
 import ResourceItem from "../components/download/ResourceItem.vue";
@@ -23,6 +23,7 @@ interface Entry {
   icon: string;
 }
 
+const { attempt } = useClient();
 const t = useText();
 const kinds = [
   { value: "mod", label: "Mod" },
@@ -46,7 +47,9 @@ const loaders = [
   { value: "quilt", label: "Quilt" },
 ];
 
-const instanceId = computed(() => currentInstance());
+const props=defineProps<{targetId?:string}>();
+const injected=currentInstance();
+const instanceId=computed(()=>props.targetId||injected.value);
 
 async function run(reset = true): Promise<void> {
   busy.value = true;
@@ -68,7 +71,7 @@ async function run(reset = true): Promise<void> {
 }
 
 async function download(entry: Entry): Promise<void> {
-  if (!instanceId.value) return;
+  if (!instanceId.value) {errors.value=[t("native.selectInstance")];return;}
   const detail = await attempt<{ files: Array<{ url: string; name: string; sha1: string; size: number }> }>(
     "resources.detail",
     { platform: entry.platform, id: entry.id },
@@ -78,7 +81,7 @@ async function download(entry: Entry): Promise<void> {
     errors.value = [detail.error || "no file"];
     return;
   }
-  await attempt("resources.download", {
+  const result = await attempt("resources.download", {
     instanceId: instanceId.value,
     kind: kind.value,
     url: file.url,
@@ -86,6 +89,7 @@ async function download(entry: Entry): Promise<void> {
     sha1: file.sha1,
     size: file.size,
   });
+  if(result.error) errors.value=[result.error];
 }
 </script>
 

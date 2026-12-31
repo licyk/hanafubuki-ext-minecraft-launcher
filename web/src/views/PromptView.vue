@@ -1,35 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { BaseDialog, BaseInput } from "@hanafubuki/extension-sdk/ui";
-import { frame } from "../api/client";
-import { useText } from "../i18n";
-
-const t = useText();
-const open = ref(true);
-const value = ref("");
-const title = ref("");
-
-onMounted(() => {
-  title.value = new URLSearchParams(location.search).get("title") ?? "";
-});
-
-function accept(): void {
-  open.value = false;
-  frame.closeDialog({ value: value.value });
-}
-
-function cancel(): void {
-  open.value = false;
-  frame.closeDialog(null);
-}
+import {ref} from "vue";
+import {useText} from "../i18n";
+const props=defineProps<{value?:string}>();
+const emit=defineEmits<{close:[string|null]}>();
+const value=ref(props.value??"");
+const t=useText();
 </script>
-
-<template>
-  <BaseDialog :open="open" :title="title || t('settings.title')" size="compact" dismissable @dismiss="cancel">
-    <BaseInput v-model="value" />
-    <template #footer="{ dismiss }">
-      <button class="btn" @click="cancel">Cancel</button>
-      <button class="btn btn-primary" @click="accept">OK</button>
-    </template>
-  </BaseDialog>
-</template>
+<template><div class="hf-minecraft"><div class="page">
+  <input v-model="value" class="input" @keyup.enter="emit('close',value)" />
+  <div class="row"><button class="btn" @click="emit('close',null)">{{t('native.cancel')}}</button>
+  <button class="btn btn-primary" @click="emit('close',value)">{{t('native.save')}}</button></div>
+</div></div></template>

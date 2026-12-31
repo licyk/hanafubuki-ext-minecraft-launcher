@@ -1,5 +1,5 @@
 import { readonly, shallowRef } from "vue";
-import { call, frame } from "./client";
+import { call, backendRequest } from "./client";
 
 export interface LauncherStrings {
   [locale: string]: Record<string, unknown>;
@@ -18,33 +18,40 @@ export interface LauncherState {
 }
 
 const state = shallowRef<LauncherState | null>(null);
-let started = false;
-
-export function launcherState() {
-  return readonly(state);
-}
-
-export async function startState(): Promise<void> {
-  if (started) return;
-  started = true;
-  frame.onState<LauncherState>((next) => {
-    state.value = next;
-  });
-  frame.onLocale(() => {
-    void refresh();
-  });
-  frame.ready();
-  try {
-    state.value = await call<LauncherState>("state", {});
-  } catch {
-    state.value = null;
-  }
-}
-
+let controller: AbortController | null = null;
+let pending: Promise<void> | null = null;
+export function launcherState() {return readonly(state);}
 export async function refresh(): Promise<void> {
-  try {
-    state.value = await call<LauncherState>("state", {});
-  } catch {
-    return;
-  }
+  if (pending) return pending;
+  pending = call<LauncherState>("state").then(v=>{state.value=v;}).catch(()=>{}).finally(()=>{pending=null;});
+  return pending;
 }
+export async function startState(): Promise<void> {
+  if (controller) return refresh();
+  const current=controller=new AbortController();
+  void (async () => {
+    while (!current.signal.aborted) {
+      try {
+        const response=await backendRequest("/stream",{signal:current.signal});
+        if (!response.ok || !response.body) throw Error("Stream unavailable");
+        const reader=response.body.getReader(), decoder=new TextDecoder();
+        let data="";
+        while (!current.signal.aborted) {
+          const chunk=await reader.read();
+          if (chunk.done) break;
+          data+=decoder.decode(chunk.value,{stream:true});
+          let i: number;
+          while ((i=data.indexOf("\n\n"))>=0) {
+            const message=data.slice(0,i);
+            data=data.slice(i+2);
+            if(message.startsWith("data: ")) void refresh();
+          }
+          if(data.length>1000000) throw Error("Unexpected stream");
+        }
+      } catch { /* reconnect to the same validated loopback origin */ }
+      if (!current.signal.aborted) await new Promise(resolve=>setTimeout(resolve,1500));
+    }
+  })();
+  await refresh();
+}
+export function stopState(){controller?.abort();controller=null;state.value=null;}

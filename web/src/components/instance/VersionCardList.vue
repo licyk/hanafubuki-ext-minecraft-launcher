@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BaseSelectableList } from "@hanafubuki/extension-sdk/ui";
+import { BaseSelectableList } from "../../nativeUi";
 import { computed } from "vue";
 
 interface Card {

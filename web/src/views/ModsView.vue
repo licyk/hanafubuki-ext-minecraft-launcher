@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { BaseTabs, EmptyState, InfoBar, LoadingState, RefreshButton, StatusBadge } from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../api/client";
+import { BaseTabs, EmptyState, InfoBar, LoadingState, RefreshButton, StatusBadge } from "../nativeUi";
+import { useClient } from "../api/client";
 import { instanceId as currentInstance } from "../api/context";
 import { useText } from "../i18n";
 import ModItem from "../components/mods/ModItem.vue";
@@ -15,12 +15,13 @@ interface Mod {
   online?: { platform: string; projectId: string } | null;
 }
 
+const { attempt } = useClient();
 const t = useText();
 const mods = ref<Mod[]>([]);
 const filter = ref("all");
 const busy = ref(false);
 const error = ref("");
-const instanceId = computed(() => currentInstance());
+const instanceId = currentInstance();
 
 const tabs = computed(() => [
   { value: "all", label: `全部 (${mods.value.length})` },

@@ -27,22 +27,22 @@ def test_every_frame_string_exists_in_both_locales():
         assert _lookup(chinese, key), key
 
 
-def test_settings_form_fields_have_texts():
-    fields = _load("schemas", "settings.json")
-    english = _load("locales", "en.json")
-    for field in fields:
-        label = field.get("label") or {}
-        if label.get("kind") == "key":
-            key = label["key"].replace("ext.io.github.licyk.minecraft-launcher.", "")
-            assert _lookup(english, key), field["key"]
+def test_native_manifest_and_provider():
+    manifest = _load("extension.json")
+    assert manifest["engines"]["hanafubuki"] == ">=0.5.0"
+    assert manifest["frontend"]["entry"] == "dist/index.js"
+    assert manifest["backend"]["runtime"] == "python"
+    descriptor = _load("backend","mc_launcher","descriptor.json")
+    assert descriptor["name"] == "minecraft"
+    assert not os.path.exists(os.path.join(ROOT,"hanafubuki-extension.toml"))
 
 
-def test_panels_declare_blocks():
-    launch = _load("panels", "launch.json")
-    assert launch["id"] == "launch"
-    kinds = [block["kind"] for block in launch["blocks"]]
-    assert "status" in kinds
-    assert "actions" in kinds
+def test_native_strings_exist():
+    for locale in ("en", "zh"):
+        data = _load("locales", locale + ".json")
+        for key in ("native.settingsHelp","native.openLauncher","native.description",
+                    "native.overview","native.settings","native.mods","native.export"):
+            assert _lookup(data,key)
 
 
 def _keys(value, prefix: str = "") -> set[str]:

@@ -79,15 +79,15 @@
     "msXbl": "Xbox Live refused the sign-in.",
     "msXsts": "Xbox Live refused the sign-in (code {code}).",
     "msMinecraft": "Minecraft services refused the sign-in.",
-    "msProfile": "This account has no Minecraft profile; create one on minecraft.net."
-    ,"notAModpack": "{error} is not a readable archive.",
+    "msProfile": "This account has no Minecraft profile; create one on minecraft.net.",
+    "notAModpack": "{error} is not a readable archive.",
     "unknownModpack": "This archive is not a modpack the launcher recognizes.",
     "targetNotEmpty": "{path} already holds files.",
     "modpackPathRequired": "Choose the modpack archive first.",
     "curseforgeKey": "Set a CurseForge API key in the launcher's settings to search CurseForge.",
     "modNotFound": "That mod is no longer in the folder.",
-    "modNotMatched": "That mod has no online project to update from."
-    ,"loaderProfile": "The loader profile could not be read: {error}"
+    "modNotMatched": "That mod has no online project to update from.",
+    "loaderProfile": "The loader profile could not be read: {error}"
   },
   "settings": {
     "title": "Minecraft launcher",
@@ -137,5 +137,29 @@
     "launch": "Minecraft",
     "start": "Start the game",
     "stop": "Stop the game"
+  },
+  "native": {
+    "launch": "Launch",
+    "download": "Download",
+    "addFolder": "Add Minecraft directory",
+    "enterPath": "Enter path",
+    "stop": "Stop",
+    "import": "Import version",
+    "cancel": "Cancel",
+    "save": "Save",
+    "crash": "Inspect launcher log",
+    "selectInstance": "Select or import a Minecraft version first",
+    "description": "Manage Minecraft versions, accounts, Java, mods and downloads.",
+    "settingsHelp": "Configure the launcher. Enter only new credentials; stored secrets are not displayed.",
+    "cfKey": "CurseForge API key",
+    "clientId": "Microsoft application client ID",
+    "proxy": "Optional network proxy",
+    "openLauncher": "Open Minecraft launcher",
+    "overview": "Minecraft overview",
+    "settings": "Version settings",
+    "mods": "Mods",
+    "export": "Export modpack",
+    "status": "Minecraft status",
+    "saved": "Saved"
   }
 }

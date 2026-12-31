@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { BaseDropdown, BaseInput, InfoBar } from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../../api/client";
+import { computed, ref, onBeforeUnmount } from "vue";
+import { BaseDropdown, BaseInput, InfoBar } from "../../nativeUi";
+import { useClient } from "../../api/client";
 import { useText } from "../../i18n";
 
 interface Account {
@@ -10,12 +10,14 @@ interface Account {
   uuid: string;
 }
 
+const { attempt } = useClient();
 const t = useText();
 const accounts = ref<Account[]>([]);
 const current = ref("");
 const offlineName = ref("");
 const error = ref("");
 const busy = ref(false);
+let activeFlow="";
 const deviceCode = ref<{ userCode: string; verificationUri: string } | null>(null);
 
 const options = computed(() =>
@@ -47,7 +49,7 @@ async function useOffline(): Promise<void> {
 async function startMicrosoft(): Promise<void> {
   busy.value = true;
   deviceCode.value = null;
-  const answer = await attempt<{ flow: string; userCode: string; verificationUri: string }>(
+  const answer = await attempt<{ flow: string; userCode: string; verificationUri: string; interval: number }>(
     "accounts.msStart",
     {},
   );
@@ -57,13 +59,16 @@ async function startMicrosoft(): Promise<void> {
     return;
   }
   deviceCode.value = answer.value;
-  if (answer.value.verificationUri) void window.open(answer.value.verificationUri, "_blank");
-  await poll(answer.value.flow);
+  activeFlow=answer.value.flow;
+  busy.value=true;
+  await poll(answer.value.flow,answer.value.interval);
+  busy.value=false;
 }
 
-async function poll(flow: string): Promise<void> {
+async function poll(flow: string, interval: number): Promise<void> {
   for (let attemptIndex = 0; attemptIndex < 120; attemptIndex += 1) {
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await new Promise((resolve) => setTimeout(resolve, Math.max(1000,(interval||5)*1000)));
+    if(activeFlow!==flow)return;
     const answer = await attempt<{ state: string; name?: string; error?: string }>("accounts.msPoll", {
       flow,
     });
@@ -73,18 +78,25 @@ async function poll(flow: string): Promise<void> {
     }
     const state = answer.value?.state;
     if (state === "done") {
+      activeFlow="";
       deviceCode.value = null;
       await load();
       return;
     }
     if (state === "failed") {
       error.value = answer.value?.error ?? "";
+      activeFlow="";
       deviceCode.value = null;
       return;
     }
   }
 }
 
+async function cancel(){
+  const flow=activeFlow;activeFlow="";deviceCode.value=null;busy.value=false;
+  if(flow) await attempt("accounts.msCancel",{flow});
+}
+onBeforeUnmount(()=>void cancel());
 defineExpose({ load });
 load();
 </script>
@@ -108,5 +120,6 @@ load();
     <p v-if="deviceCode" class="quiet">
       {{ deviceCode.userCode }} — {{ deviceCode.verificationUri }}
     </p>
+    <button v-if="deviceCode" class="btn" @click="cancel">{{t("native.cancel")}}</button>
   </div>
 </template>

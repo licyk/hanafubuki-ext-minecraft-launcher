@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { EmptyState, InfoBar, PathInput, RefreshButton, StatusBadge } from "@hanafubuki/extension-sdk/ui";
-import { attempt } from "../../api/client";
+import { EmptyState, InfoBar, PathInput, RefreshButton, StatusBadge } from "../../nativeUi";
+import { useClient } from "../../api/client";
 import { useText } from "../../i18n";
 
 interface Java {
@@ -11,6 +11,7 @@ interface Java {
   encoding: string;
 }
 
+const { attempt } = useClient();
 const t = useText();
 const entries = ref<Java[]>([]);
 const error = ref("");

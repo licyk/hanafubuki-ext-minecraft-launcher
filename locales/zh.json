@@ -79,15 +79,15 @@
     "msXbl": "Xbox Live 拒绝登录。",
     "msXsts": "Xbox Live 拒绝登录（代码 {code}）。",
     "msMinecraft": "Minecraft 服务拒绝登录。",
-    "msProfile": "该账号没有 Minecraft 档案，请先在 minecraft.net 创建。"
-    ,"notAModpack": "{error} 不是可读取的压缩包。",
+    "msProfile": "该账号没有 Minecraft 档案，请先在 minecraft.net 创建。",
+    "notAModpack": "{error} 不是可读取的压缩包。",
     "unknownModpack": "该压缩包不是启动器可识别的整合包。",
     "targetNotEmpty": "{path} 中已有文件。",
     "modpackPathRequired": "请先选择整合包压缩包。",
     "curseforgeKey": "请在启动器设置中填写 CurseForge API 密钥后才能搜索 CurseForge。",
     "modNotFound": "该 Mod 已不在文件夹中。",
-    "modNotMatched": "该 Mod 没有可更新来源。"
-    ,"loaderProfile": "无法读取加载器配置：{error}"
+    "modNotMatched": "该 Mod 没有可更新来源。",
+    "loaderProfile": "无法读取加载器配置：{error}"
   },
   "settings": {
     "title": "Minecraft 启动器",
@@ -137,5 +137,29 @@
     "launch": "Minecraft 启动",
     "start": "启动游戏",
     "stop": "停止游戏"
+  },
+  "native": {
+    "launch": "启动",
+    "download": "下载",
+    "addFolder": "添加 Minecraft 目录",
+    "enterPath": "输入路径",
+    "stop": "停止",
+    "import": "导入版本",
+    "cancel": "取消",
+    "save": "保存",
+    "crash": "分析启动日志",
+    "selectInstance": "请选择或导入 Minecraft 版本",
+    "description": "管理 Minecraft 版本、账户、Java、模组和下载。",
+    "settingsHelp": "配置启动器。仅输入新凭据，已保存的密钥不显示。",
+    "cfKey": "CurseForge API 密钥",
+    "clientId": "Microsoft 应用客户端 ID",
+    "proxy": "可选网络代理",
+    "openLauncher": "打开 Minecraft 启动器",
+    "overview": "Minecraft 概览",
+    "settings": "版本设置",
+    "mods": "模组管理",
+    "export": "导出整合包",
+    "status": "Minecraft 状态",
+    "saved": "已保存"
   }
 }

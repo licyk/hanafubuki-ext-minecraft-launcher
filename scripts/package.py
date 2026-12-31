@@ -21,30 +21,23 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 INCLUDED = (
-    "hanafubuki-extension.toml",
+    "extension.json",
     "README.md",
     "LICENSE",
     "NOTICE",
     "requirements.txt",
     "backend",
-    "types",
-    "schemas",
     "locales",
     "images",
     "help",
-    "panels",
-    "ui",
+    "dist/index.js",
+    "dist/style.css",
 )
 SKIPPED_PARTS = {"__pycache__", ".ruff_cache", ".pytest_cache", "node_modules", ".git"}
 
 
 def manifest() -> dict:
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # pragma: no cover - Python 3.10
-        import tomli as tomllib
-    with open(ROOT / "hanafubuki-extension.toml", "rb") as handle:
-        return tomllib.load(handle)
+    return json.loads((ROOT / "extension.json").read_text(encoding="utf-8"))
 
 
 def package_files() -> list[Path]:
@@ -71,14 +64,10 @@ def build(out: Path | None = None) -> Path:
     data = manifest()
     out = out or DIST
     out.mkdir(parents=True, exist_ok=True)
-    for entry in data.get("contributes", {}).get("ui", []):
-        if entry.get("kind") != "frame":
-            continue
-        target = ROOT / str(entry.get("entry") or "")
+    for name in ("entry", "style"):
+        target = ROOT / data["frontend"][name]
         if not target.is_file():
-            raise SystemExit(
-                f"the built page {target.relative_to(ROOT)} is missing; run the web build first"
-            )
+            raise SystemExit(f"Missing native bundle: {target}; run web build")
     archive = out / f"{data['id']}-{data['version']}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for path in package_files():
@@ -115,8 +104,8 @@ def check_manifest(data: dict) -> None:
     pattern = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
     if not pattern.match(data.get("id", "")):
         raise SystemExit(f"the id {data.get('id')!r} is not reverse-DNS")
-    if data.get("engines", {}).get("api") != 2:
-        raise SystemExit("a Python backend needs engines.api = 2")
+    if data.get("engines", {}).get("hanafubuki") != ">=0.5.0":
+        raise SystemExit("v2 package requires Hanafubuki 0.5.0")
 
 
 def main() -> int:
