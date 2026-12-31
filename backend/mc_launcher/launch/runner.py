@@ -52,6 +52,8 @@ class LaunchRunner:
             if len(self._log) > 2000:
                 del self._log[: len(self._log) - 1000]
         self._update_stage(data)
+        # Every line invalidates the bounded live tail, not only stage markers.
+        self.container.events.poke()
 
     def on_exit(self, params: dict[str, Any]) -> None:
         if params.get("taskId") != self._task_id:

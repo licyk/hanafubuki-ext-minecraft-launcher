@@ -20,13 +20,14 @@ def test_direct_subprocess_launch_without_game_or_secrets(tmp_path):
     }
     c.accounts.store({"type": "ms", "name": "Fixture", "uuid": "uuid"}, "fake-token")
     with patch("mc_launcher.launch.command.build_command", return_value={
-        "argv": [sys.executable, "-c", "import time; print('fake-token',flush=True); time.sleep(20)"],
+        "argv": [sys.executable, "-c", "import time; print('first',flush=True); time.sleep(1); print('fake-token',flush=True); time.sleep(20)"],
         "cwd": core, "env": {},
     }):
         result = c.launch.start("id")
         assert result["instanceId"] == "id"
         assert wait_for(lambda: "[redacted]" in c.launch.snapshot()["logTail"])
         assert "fake-token" not in repr(c.launch.snapshot())
+        assert wait_for(lambda: any("[redacted]" in str(state) for state in host.state))
         c.launch.stop()
         assert wait_for(lambda: not c.launch.snapshot()["running"])
     assert any(task.get("status") == "cancelled" for task in host.tasks)
