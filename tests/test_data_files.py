@@ -62,3 +62,12 @@ def _lookup(table, key: str) -> str:
             return ""
         current = current.get(part)
     return current if isinstance(current, str) else ""
+
+
+def test_native_status_does_not_claim_launch_readiness():
+    assert _load("locales", "en.json")["panel"]["ready"] == "Launch readiness not yet verified"
+    assert _load("locales", "zh.json")["panel"]["ready"] == "\u542f\u52a8\u6761\u4ef6\u5c1a\u672a\u6821\u9a8c"
+    for locale in ("en", "zh"):
+        data = _load("locales", locale + ".json")
+        for key in ("refresh", "loading", "search", "scanJava"):
+            assert data["native"][key]

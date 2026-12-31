@@ -64,10 +64,10 @@ onMounted(load);
     <div class="row">
       <StatusBadge v-if="detail" :label="detail.state" />
       <span class="grow quiet">{{ detail?.name ?? "" }}</span>
-      <RefreshButton :label="t('panel.ready')" @click="load" />
+      <RefreshButton :label="t('native.refresh')" @click="load" />
     </div>
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
-    <LoadingState v-if="busy" :text="t('panel.ready')" />
+    <LoadingState v-if="busy" :text="t('native.loading')" />
     <dl v-else-if="rows.length" class="surface-card page">
       <template v-for="row in rows" :key="row.label">
         <dt class="quiet">{{ row.label }}</dt>

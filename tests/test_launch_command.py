@@ -86,7 +86,22 @@ def test_command_uses_the_instance_java(monkeypatch):
     monkeypatch.setattr(
         detect, "check", lambda path, timeout=20.0: {"path": path, "version": "21.0.1", "encoding": "UTF-8", "folder": ""}
     )
+    from mc_launcher.launch import libraries
+    from mc_launcher.errors import RpcError
+    with pytest.raises(RpcError):
+        command.build_command(container, model)
+    jar = os.path.join(core, model.version_json.name + ".jar")
+    with open(jar, "wb") as handle:
+        handle.write(b"synthetic-client-file")
+    with pytest.raises(RpcError):
+        command.build_command(container, model)
+    # Test command assembly only; fake files are not executable game assets.
+    for path in libraries.classpath(model.version_json, os.path.join(core, "libraries")).split(os.pathsep):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(b"synthetic-library")
     plan = command.build_command(container, model)
+    assert jar in next(arg for arg in plan["argv"] if jar in arg)
     assert plan["argv"][0] == java
     assert "net.minecraft.client.main.Main" in plan["argv"]
     assert any(argument.startswith("-Xmx") for argument in plan["argv"])

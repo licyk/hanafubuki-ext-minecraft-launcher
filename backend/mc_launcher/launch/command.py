@@ -18,6 +18,9 @@ def build_command(container, model) -> dict[str, Any]:
     instance_id = model.instance_id
     version = model.version_json
 
+    client_jar = os.path.join(model.core, version.name + ".jar")
+    if not os.path.isfile(client_jar):
+        raise RpcError(REQUEST_FAILED, container.text("native.clientMissing"))
     java = select.choose(container, model)
     ram = _ram(container, model)
     assets_root = os.path.join(model.game_path, "assets")
@@ -26,6 +29,9 @@ def build_command(container, model) -> dict[str, Any]:
     classpath = libraries.classpath(version, libraries_root)
     if not classpath:
         raise RpcError(REQUEST_FAILED, container.text("errors.noLibraries"))
+    if any(not os.path.isfile(path) for path in classpath.split(os.pathsep)):
+        raise RpcError(REQUEST_FAILED, container.text("native.librariesMissing"))
+    classpath = os.pathsep.join((classpath, client_jar))
     from mc_launcher.launch import natives
 
     natives.extract(version, libraries_root, natives_dir)

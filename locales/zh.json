@@ -130,7 +130,7 @@
     "loader": "写入加载器标记"
   },
   "panel": {
-    "ready": "可以开始游戏",
+    "ready": "启动条件尚未校验",
     "running": "游戏正在运行",
     "noFolder": "未添加 Minecraft 文件夹",
     "noFolderHelp": "请在启动器中添加 .minecraft 文件夹。",
@@ -166,6 +166,12 @@
     "includeAssets": "包含资源",
     "repairFiles": "修复游戏文件",
     "exportScript": "导出启动脚本",
-    "gameFolder": "游戏目录"
+    "gameFolder": "游戏目录",
+    "refresh": "刷新",
+    "loading": "正在加载",
+    "search": "搜索资源",
+    "scanJava": "扫描 Java",
+    "clientMissing": "Minecraft 客户端 JAR 文件缺失，请先修复游戏文件。",
+    "librariesMissing": "Minecraft 库文件缺失，请先修复游戏文件。"
   }
 }

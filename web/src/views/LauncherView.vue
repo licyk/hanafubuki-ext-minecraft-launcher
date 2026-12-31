@@ -115,7 +115,7 @@ onMounted(async () => {
       </select>
       <button class="btn" @click="folderAdd">{{t("native.addFolder")}}</button>
       <button class="btn" @click="folderManual">{{t("native.enterPath")}}</button>
-      <RefreshButton :label="t('panel.ready')" @click="load" />
+      <RefreshButton :label="t('native.refresh')" @click="load" />
       <button class="btn btn-primary" :disabled="running || !activeCard?.id" @click="launch">
         {{ t("panel.start") }}
       </button>
@@ -130,7 +130,7 @@ onMounted(async () => {
       :message="crash.reason"
     />
     <AccountPicker />
-    <LoadingState v-if="busy" :text="t('panel.ready')" />
+    <LoadingState v-if="busy" :text="t('native.loading')" />
     <EmptyState
       v-else-if="!cards.length"
       :title="t('panel.noFolder')"

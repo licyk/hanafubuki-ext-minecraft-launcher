@@ -52,7 +52,7 @@ onMounted(load);
   <div class="page">
     <div class="row">
       <span class="grow quiet">{{ t("parameters.javaMode") }}</span>
-      <RefreshButton :label="t('panel.ready')" @click="scan" />
+      <RefreshButton :label="t('native.scanJava')" @click="scan" />
     </div>
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
     <div class="row">

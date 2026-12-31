@@ -53,10 +53,10 @@ onMounted(load);
   <div class="page">
     <div class="row">
       <span class="grow quiet">{{ t("settings.title") }}</span>
-      <RefreshButton :label="t('panel.ready')" @click="load" />
+      <RefreshButton :label="t('native.refresh')" @click="load" />
     </div>
     <InfoBar v-if="error" :open="true" severity="error" :message="error" />
-    <LoadingState v-if="busy" :text="t('panel.ready')" />
+    <LoadingState v-if="busy" :text="t('native.loading')" />
     <FormSection v-else :title="t('parameters.isolation')">
       <FormField :label="t('parameters.isolation')">
         <BaseSwitch

@@ -96,13 +96,13 @@ async function download(entry: Entry): Promise<void> {
 <template>
   <div class="page">
     <div class="row">
-      <BaseInput v-model="query" :placeholder="t('panel.ready')" class="grow" @keyup.enter="run()" />
+      <BaseInput v-model="query" :placeholder="t('native.search')" class="grow" @keyup.enter="run()" />
       <BaseDropdown v-model="loader" :options="loaders" label="loader" />
       <button class="btn btn-primary" :disabled="busy" @click="run()">{{ t("panel.start") }}</button>
     </div>
     <BaseTabs v-model="kind" :items="kinds" label="kind" selection-mode="radio" @update:model-value="run()" />
     <InfoBar v-for="problem in errors" :key="problem" :open="true" severity="warning" :message="problem" />
-    <LoadingState v-if="busy" :text="t('panel.ready')" />
+    <LoadingState v-if="busy" :text="t('native.loading')" />
     <EmptyState v-else-if="!results.length" :title="t('notices.noMods')" text="" />
     <div v-else class="card-list">
       <ResourceItem

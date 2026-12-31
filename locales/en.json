@@ -130,7 +130,7 @@
     "loader": "Write the loader marker"
   },
   "panel": {
-    "ready": "Ready to play",
+    "ready": "Launch readiness not yet verified",
     "running": "The game is running",
     "noFolder": "No Minecraft folder",
     "noFolderHelp": "Add a .minecraft folder in the launcher.",
@@ -166,6 +166,12 @@
     "includeAssets": "Include assets",
     "repairFiles": "Repair game files",
     "exportScript": "Export launch script",
-    "gameFolder": "Game folder"
+    "gameFolder": "Game folder",
+    "refresh": "Refresh",
+    "loading": "Loading",
+    "search": "Search resources",
+    "scanJava": "Scan for Java",
+    "clientMissing": "Minecraft client JAR is missing. Repair game files before launching.",
+    "librariesMissing": "Minecraft libraries are missing. Repair game files before launching."
   }
 }
