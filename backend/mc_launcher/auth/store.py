@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 from mc_launcher.auth import offline
 
@@ -88,15 +88,13 @@ class AccountStore:
         entries[name] = {
             "type": account.get("type") or "ms",
             "uuid": account.get("uuid") or "",
-            "refreshToken": account.get("refreshToken") or "",
         }
         self.container.settings.set("LoginMsJson", entries)
         self.container.settings.set("LoginMsSelected", name)
         if token:
-            try:
-                self.container.host.credentials_set(name, "accessToken", token)
-            except RpcError:
-                pass
+            self.container.host.credentials_set(name, "accessToken", token)
+        if account.get("refreshToken"):
+            self.container.host.credentials_set(name, "refreshToken", account["refreshToken"])
         return {"name": name}
 
     def remove(self, name: str) -> None:
@@ -105,5 +103,6 @@ class AccountStore:
             self.container.settings.set("LoginMsJson", entries)
         try:
             self.container.host.credentials_delete(name, "accessToken")
+            self.container.host.credentials_delete(name, "refreshToken")
         except RpcError:
             pass

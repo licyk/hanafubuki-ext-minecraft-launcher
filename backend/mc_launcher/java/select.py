@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
+from mc_launcher.errors import REQUEST_FAILED, RpcError
 
 from mc_launcher.java import detect, requirement
 from mc_launcher.mcversion.compare import VersionRange, java_major

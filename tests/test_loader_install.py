@@ -8,7 +8,7 @@ import tempfile
 
 import pytest
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 from mc_launcher.download import loader_install
 

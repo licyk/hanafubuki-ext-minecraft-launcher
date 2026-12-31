@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import threading
 from typing import Any
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 
 class LaunchRunner:
@@ -20,7 +21,10 @@ class LaunchRunner:
         self._stage = ""
         self._running = False
         self._log: list[str] = []
-        self._plan: dict[str, Any] = {}
+        self._process: subprocess.Popen | None = None
+        self._watcher: threading.Thread | None = None
+        self._secrets: list[str] = []
+        self._stopping = False
 
     # ---- state -----------------------------------------------------------
 
@@ -41,6 +45,9 @@ class LaunchRunner:
         if not isinstance(data, str):
             return
         with self._lock:
+            for secret in self._secrets:
+                if secret:
+                    data = data.replace(secret, "[redacted]")
             self._log.extend(data.splitlines())
             if len(self._log) > 2000:
                 del self._log[: len(self._log) - 1000]
@@ -60,19 +67,40 @@ class LaunchRunner:
             self.container.events.notify(
                 self.container.text("notices.gameFailed", code=code), "error"
             )
-        self.container.tasks.finish(self._task_id, "completed" if status == "exited" else "failed",
+        self.container.tasks.finish(self._task_id, "cancelled" if status == "cancelled" else "completed" if status == "exited" and code in (0, None) else "failed",
                                      params.get("error"))
         self._analyze_crash()
         self.container.events.poke()
 
     def stop(self) -> None:
         with self._lock:
-            task_id = self._task_id
-        if task_id:
+            process, watcher = self._process, self._watcher
+            self._stopping = True
+        if process and process.poll() is None:
+            process.terminate()
             try:
-                self.container.host.process_cancel({"taskId": task_id})
-            except RpcError:
-                return
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
+        if watcher and watcher is not threading.current_thread():
+            watcher.join(timeout=5)
+
+    def _watch_process(self, process, task_id) -> None:
+        try:
+            if process.stdout:
+                for line in process.stdout:
+                    self.on_output({"taskId": task_id, "data": line})
+            code = process.wait()
+            status = "cancelled" if self._stopping else "exited"
+            self.on_exit({"taskId": task_id, "status": status, "exitCode": code})
+        finally:
+            if process.stdout:
+                process.stdout.close()
+            with self._lock:
+                if self._process is process:
+                    self._process = None
+                    self._secrets.clear()
 
     # ---- starting --------------------------------------------------------
 
@@ -84,40 +112,56 @@ class LaunchRunner:
         with self._lock:
             if self._running:
                 raise RpcError(-32003, container.text("errors.alreadyLaunching"))
-        target = instance_id or self._default_instance()
-        if not target:
-            raise RpcError(-32003, container.text("errors.noVersionSelected"))
-        model = registry.find(container, target)
-        if model is None:
-            raise RpcError(-32003, container.text("errors.unknownInstance"))
-        plan = build_command(container, model)
-        task_id, cancel = container.tasks.begin(
-            container.text("tasks.launch", name=model.name), instance_id=target
-        )
-        with self._lock:
-            self._task_id = task_id
-            self._instance_id = target
-            self._stage = "starting"
             self._running = True
-            self._log = []
-            self._plan = plan
+            self._stopping = False
+        task_id = ""
         try:
-            container.host.process_run(
-                {
-                    "argv": plan["argv"],
-                    "cwd": plan["cwd"],
-                    "env": plan.get("env") or {},
-                    "instanceId": target,
-                }
+            target = instance_id or self._default_instance()
+            if not target:
+                raise RpcError(-32003, container.text("errors.noVersionSelected"))
+            model = registry.find(container, target)
+            if model is None:
+                raise RpcError(-32003, container.text("errors.unknownInstance"))
+            plan = build_command(container, model)
+            task_id, cancel = container.tasks.begin(
+                container.text("tasks.launch", name=model.name), instance_id=target
             )
-        except RpcError as error:
+            with self._lock:
+                if self._stopping:
+                    raise RpcError(-32003, "Launch cancelled")
+                self._task_id = task_id
+                self._instance_id = target
+                self._stage = "starting"
+                self._log = []
+                account = container.accounts.current() if container.accounts else None
+                self._secrets = [(account or {}).get("accessToken") or ""]
+                # Consume the command exactly once without printing argv or access tokens.
+                env = {**os.environ, **(plan.get("env") or {})}
+                for key in list(env):
+                    if key in {"_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH"} or key.startswith("HANAFUBUKI_"):
+                        env.pop(key, None)
+                process = subprocess.Popen(
+                    plan["argv"], cwd=plan["cwd"], env=env, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
+                    errors="replace", shell=False,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                self._process = process
+                self._watcher = threading.Thread(target=self._watch_process, args=(process, task_id),
+                                                name="minecraft-output", daemon=True)
+                self._watcher.start()
+            container.events.poke()
+            return {"taskId": task_id, "instanceId": target}
+        except Exception as error:
             with self._lock:
                 self._running = False
                 self._stage = "failed"
-            container.tasks.finish(task_id, "failed", error.message)
-            raise
-        container.events.poke()
-        return {"taskId": task_id, "instanceId": target}
+                self._secrets.clear()
+            if task_id:
+                container.tasks.finish(task_id, "failed", "Launch failed")
+            if isinstance(error, RpcError):
+                raise
+            raise RpcError(-32003, "Minecraft process launch failed") from error
 
     def _default_instance(self) -> str:
         from mc_launcher.instance import registry

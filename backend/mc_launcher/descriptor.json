@@ -1,0 +1,310 @@
+{
+  "name": "minecraft",
+  "defaultName": "Minecraft",
+  "provider": "backend",
+  "displayName": {
+    "en": "Minecraft version",
+    "zh": "Minecraft 版本"
+  },
+  "description": {
+    "en": "A Minecraft version folder: the game, its mod loaders, its Java and its own settings.",
+    "zh": "一个 Minecraft 版本文件夹：游戏本体、模组加载器、Java 与它自己的设置。"
+  },
+  "components": [
+    {
+      "name": "core",
+      "label": {
+        "en": "Version folder",
+        "zh": "版本文件夹"
+      }
+    },
+    {
+      "name": "game",
+      "label": {
+        "en": "Game folder",
+        "zh": "游戏目录"
+      },
+      "external": "allowed",
+      "rebuildable": false
+    },
+    {
+      "name": "java",
+      "label": {
+        "en": "Java",
+        "zh": "Java"
+      },
+      "external": "allowed",
+      "executable": {
+        "unix": "bin/java",
+        "windows": "bin/java.exe"
+      },
+      "rebuildable": false
+    }
+  ],
+  "runtime": {
+    "kind": "none"
+  },
+  "environment": {
+    "unset": [
+      "_JAVA_OPTIONS",
+      "JAVA_TOOL_OPTIONS",
+      "JDK_JAVA_OPTIONS",
+      "CLASSPATH"
+    ]
+  },
+  "install": {
+    "parameters": [
+      {
+        "name": "minecraftVersion",
+        "kind": "select",
+        "label": {
+          "en": "Minecraft version",
+          "zh": "Minecraft 版本"
+        },
+        "optionsSource": "minecraftVersions",
+        "required": true
+      },
+      {
+        "name": "loaderType",
+        "kind": "select",
+        "label": {
+          "en": "Mod loader",
+          "zh": "模组加载器"
+        },
+        "default": "vanilla",
+        "options": [
+          {
+            "value": "vanilla",
+            "label": {
+              "en": "Vanilla",
+              "zh": "原版"
+            }
+          },
+          {
+            "value": "forge",
+            "label": {
+              "en": "Forge",
+              "zh": "Forge"
+            }
+          },
+          {
+            "value": "neoforge",
+            "label": {
+              "en": "NeoForge",
+              "zh": "NeoForge"
+            }
+          },
+          {
+            "value": "fabric",
+            "label": {
+              "en": "Fabric",
+              "zh": "Fabric"
+            }
+          },
+          {
+            "value": "optifine",
+            "label": {
+              "en": "OptiFine",
+              "zh": "OptiFine"
+            }
+          },
+          {
+            "value": "liteloader",
+            "label": {
+              "en": "LiteLoader",
+              "zh": "LiteLoader"
+            }
+          }
+        ]
+      },
+      {
+        "name": "loaderVersion",
+        "kind": "select",
+        "label": {
+          "en": "Loader version",
+          "zh": "加载器版本"
+        },
+        "optionsSource": "loaderVersions",
+        "visibleWhen": {
+          "any": [
+            {
+              "key": "loaderType",
+              "equals": "forge"
+            },
+            {
+              "key": "loaderType",
+              "equals": "neoforge"
+            },
+            {
+              "key": "loaderType",
+              "equals": "fabric"
+            },
+            {
+              "key": "loaderType",
+              "equals": "liteloader"
+            }
+          ]
+        }
+      },
+      {
+        "name": "optifineVersion",
+        "kind": "select",
+        "label": {
+          "en": "OptiFine version",
+          "zh": "OptiFine 版本"
+        },
+        "optionsSource": "optifineVersions",
+        "visibleWhen": {
+          "key": "loaderType",
+          "equals": "optifine"
+        }
+      },
+      {
+        "name": "isolation",
+        "kind": "boolean",
+        "label": {
+          "en": "Version isolation",
+          "zh": "版本隔离"
+        },
+        "help": {
+          "en": "Keep this version's mods, saves and settings in its own folder.",
+          "zh": "把该版本的 Mod、存档与设置保存在它自己的文件夹中。"
+        },
+        "default": false,
+        "advanced": true
+      }
+    ]
+  },
+  "launch": {
+    "parameters": [
+      {
+        "name": "account",
+        "kind": "select",
+        "label": {
+          "en": "Account",
+          "zh": "账号"
+        },
+        "optionsSource": "accounts"
+      },
+      {
+        "name": "javaMode",
+        "kind": "select",
+        "label": {
+          "en": "Java",
+          "zh": "Java"
+        },
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": {
+              "en": "Choose automatically",
+              "zh": "自动选择"
+            }
+          },
+          {
+            "value": "range",
+            "label": {
+              "en": "A version range",
+              "zh": "指定版本区间"
+            }
+          },
+          {
+            "value": "instance",
+            "label": {
+              "en": "The version folder's Java",
+              "zh": "版本文件夹中的 Java"
+            }
+          },
+          {
+            "value": "fixed",
+            "label": {
+              "en": "A specific Java",
+              "zh": "指定 Java"
+            }
+          }
+        ]
+      },
+      {
+        "name": "javaRange",
+        "kind": "text",
+        "label": {
+          "en": "Java version range",
+          "zh": "Java 版本区间"
+        },
+        "help": {
+          "en": "For example 17, >=17 <22 or 8-.",
+          "zh": "例如 17、>=17 <22 或 8-。"
+        },
+        "visibleWhen": {
+          "key": "javaMode",
+          "equals": "range"
+        }
+      },
+      {
+        "name": "javaPath",
+        "kind": "path",
+        "pathKind": "file",
+        "label": {
+          "en": "Java executable",
+          "zh": "Java 可执行文件"
+        },
+        "visibleWhen": {
+          "key": "javaMode",
+          "equals": "fixed"
+        }
+      },
+      {
+        "name": "ramType",
+        "kind": "select",
+        "label": {
+          "en": "Memory",
+          "zh": "内存"
+        },
+        "default": "auto",
+        "options": [
+          {
+            "value": "auto",
+            "label": {
+              "en": "Automatic",
+              "zh": "自动配置"
+            }
+          },
+          {
+            "value": "custom",
+            "label": {
+              "en": "Custom",
+              "zh": "自定义"
+            }
+          }
+        ]
+      },
+      {
+        "name": "ramCustom",
+        "kind": "slider",
+        "label": {
+          "en": "Allocated memory",
+          "zh": "分配内存"
+        },
+        "min": 0,
+        "max": 49,
+        "step": 1,
+        "default": 15,
+        "visibleWhen": {
+          "key": "ramType",
+          "equals": "custom"
+        }
+      }
+    ],
+    "preflight": true
+  },
+  "management": {
+    "operations": [
+      "terminal",
+      "update-check"
+    ]
+  },
+  "terminal": {
+    "cwd": "{component.game}"
+  }
+}

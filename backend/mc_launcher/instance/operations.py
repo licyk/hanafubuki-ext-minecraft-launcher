@@ -6,7 +6,8 @@ import os
 import shutil
 from typing import Any
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
+from mc_launcher.errors import REQUEST_FAILED, RpcError
+from mc_launcher.instance import registry
 
 
 def manage(
@@ -108,4 +109,4 @@ def _recycle(path: str) -> None:
         send2trash(path)
         return
     except Exception:  # noqa: BLE001 - fall back to a plain removal
-        shutil.rmtree(path, ignore_errors=True)
+        raise OSError('Recycle bin unavailable; choose explicit permanent removal instead')

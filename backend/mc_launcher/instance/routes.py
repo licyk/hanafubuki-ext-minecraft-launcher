@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, RpcError
+from mc_launcher.errors import INVALID_PARAMS, REQUEST_FAILED, RpcError
 
 from mc_launcher.app import route
 from mc_launcher.instance import registry
@@ -54,7 +54,7 @@ def versions_list(backend, frame: str, params: dict[str, Any], context: dict[str
 @route("versions.detail")
 def versions_detail(backend, frame: str, params: dict[str, Any], context: dict[str, Any]):
     name = params.get("name")
-    if not isinstance(name, str) or not name.strip():
+    if not isinstance(name, str) or not name.strip() or name in (".", "..") or os.path.basename(name) != name or any(ch in name for ch in "/\\:") :
         raise RpcError(INVALID_PARAMS, "`name` is not text")
     container = backend.container
     root = container.folders.current()
@@ -131,7 +131,7 @@ def instances_manage(backend, frame: str, params: dict[str, Any], context: dict[
 def versions_import(backend, frame: str, params: dict[str, Any], context: dict[str, Any]):
     """Register a version folder as an instance of this type."""
     name = params.get("name")
-    if not isinstance(name, str) or not name.strip():
+    if not isinstance(name, str) or not name.strip() or name in (".", "..") or os.path.basename(name) != name or any(ch in name for ch in "/\\:") :
         raise RpcError(INVALID_PARAMS, "`name` is not text")
     container = backend.container
     root = container.folders.current()

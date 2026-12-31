@@ -8,10 +8,20 @@ import os
 import threading
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from typing import Any
 
 USER_AGENT = "Hanafubuki-MinecraftLauncher/0.1 (+https://github.com/licyk/hanafubuki-ext-minecraft-launcher)"
 DEFAULT_TIMEOUT = 25.0
+
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and urlsplit(req.full_url).netloc != urlsplit(newurl).netloc:
+            for header in ("Authorization", "X-api-key", "Cookie"):
+                redirected.remove_header(header)
+        return redirected
 
 
 class HttpClient:
@@ -49,12 +59,8 @@ class HttpClient:
         )
         with self._lock:
             proxy = self._proxy
-        if proxy:
-            opener = urllib.request.build_opener(
-                urllib.request.ProxyHandler({"http": proxy, "https": proxy})
-            )
-        else:
-            opener = urllib.request.build_opener()
+        policy = urllib.request.ProxyHandler({"http": proxy, "https": proxy}) if proxy else urllib.request.ProxyHandler()
+        opener = urllib.request.build_opener(policy, SafeRedirect())
         return opener.open(request, timeout=timeout)
 
     def fetch_text(
@@ -64,8 +70,9 @@ class HttpClient:
         timeout: float = DEFAULT_TIMEOUT,
         body: str | None = None,
         method: str | None = None,
+        headers: dict[str, str] | None = None,
     ) -> str:
-        with self.open(url, timeout=timeout, body=body, method=method) as response:
+        with self.open(url, timeout=timeout, body=body, method=method, headers=headers) as response:
             payload = response.read()
             if response.headers.get("Content-Encoding") == "gzip":
                 payload = gzip.decompress(payload)
@@ -78,13 +85,14 @@ class HttpClient:
         timeout: float = DEFAULT_TIMEOUT,
         body: str | None = None,
         method: str | None = None,
+        headers: dict[str, str] | None = None,
     ) -> Any:
-        return json.loads(self.fetch_text(url, timeout=timeout, body=body, method=method))
+        return json.loads(self.fetch_text(url, timeout=timeout, body=body, method=method, headers=headers))
 
     def _headers(self, url: str, extra: dict[str, str] | None) -> dict[str, str]:
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
         key = self.api_key()
-        if key and ("api.curseforge.com" in url or "forgecdn.net" in url):
+        if key and urlsplit(url).scheme == "https" and urlsplit(url).hostname == "api.curseforge.com":
             headers["x-api-key"] = key
         if extra:
             headers.update(extra)

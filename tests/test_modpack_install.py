@@ -47,7 +47,7 @@ def test_overrides_land_in_the_instance():
 
 
 def test_a_non_empty_target_is_refused_without_overwrite():
-    from hanafubuki_extension import RpcError
+    from mc_launcher.errors import RpcError
 
     container = _container()
     target = os.path.join(tempfile.mkdtemp(), "instance")

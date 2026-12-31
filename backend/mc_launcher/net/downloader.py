@@ -49,6 +49,7 @@ class DownloadQueue:
         self._stop = threading.Event()
         self._counter = 0
         self._speed = 0.0
+        self._task_ids: dict[str, str] = {}
 
     # ---- the queue -------------------------------------------------------
 
@@ -58,6 +59,9 @@ class DownloadQueue:
             job_id = f"mc-{self._counter}"
             job = Job(job_id, title, url, path, sha1, size, referer)
             self._jobs[job_id] = job
+            if self.container.tasks:
+                task_id, _ = self.container.tasks.begin(title)
+                self._task_ids[job_id] = task_id
             self._order.append(job_id)
             if self._thread is None or not self._thread.is_alive():
                 self._stop.clear()
@@ -76,6 +80,7 @@ class DownloadQueue:
         if job.status == "queued":
             with self._lock:
                 job.status = "cancelled"
+            self._finish_task(job)
         self._poke()
         return True
 
@@ -83,7 +88,7 @@ class DownloadQueue:
         with self._lock:
             jobs = list(self._jobs.values())
         for job in jobs:
-            job.cancel.set()
+            self.cancel(job.job_id)
 
     def stop(self) -> None:
         self._stop.set()
@@ -123,6 +128,7 @@ class DownloadQueue:
                 job.status = "done"
                 job.done_bytes = job.size if job.size > 0 else 0
             self._poke()
+            self._finish_task(job)
             return
         try:
             self._fetch(job)
@@ -134,6 +140,13 @@ class DownloadQueue:
                 self.container.text("notices.downloadFailed", title=job.title, error=error), "error"
             )
         self._poke()
+        self._finish_task(job)
+
+    def _finish_task(self, job):
+        task_id = self._task_ids.pop(job.job_id, None)
+        if task_id and self.container.tasks:
+            status = 'completed' if job.status == 'done' else job.status
+            self.container.tasks.finish(task_id, status, job.error or None)
 
     def _fetch(self, job: Job) -> None:
         """Fetch one job in ranges, reporting its progress and honouring a cancel."""
@@ -167,6 +180,9 @@ class DownloadQueue:
                 job.done_bytes = max(job.done_bytes, download.progress.done)
                 self._speed = download.progress.speed
             self._poke()
+            task_id = self._task_ids.get(job.job_id)
+            if task_id and self.container.tasks:
+                self.container.tasks.update(task_id, job.done_bytes, job.size if job.size > 0 else None)
             worker.join(timeout=0.2)
         if job.cancel.is_set():
             raise RuntimeError("cancelled")

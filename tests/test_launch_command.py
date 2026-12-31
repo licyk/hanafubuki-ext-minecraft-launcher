@@ -93,7 +93,7 @@ def test_command_uses_the_instance_java(monkeypatch):
 
 
 def test_preflight_refuses_a_missing_version_folder():
-    from hanafubuki_extension import RpcError
+    from mc_launcher.errors import RpcError
 
     container = _container()
     try:

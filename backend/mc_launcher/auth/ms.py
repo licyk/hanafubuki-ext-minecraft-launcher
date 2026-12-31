@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import secrets
 import threading
 import time
 import urllib.parse
 from typing import Any
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
+from mc_launcher.errors import REQUEST_FAILED, RpcError
 
 DEVICE_CODE = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode"
 TOKEN = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token"
@@ -41,17 +42,30 @@ def begin(container) -> dict[str, Any]:
     """Ask Microsoft for a device code and remember the flow."""
     body = urllib.parse.urlencode({"client_id": client_id(container), "scope": SCOPE})
     try:
-        answer = container.http.fetch_json(DEVICE_CODE, body=body, method="POST")
+        answer = container.http.fetch_json(DEVICE_CODE, body=body, method="POST", headers={"Content-Type": "application/x-www-form-urlencoded"})
     except Exception as error:  # noqa: BLE001 - reported to the page
-        raise RpcError(REQUEST_FAILED, container.text("errors.msStart", error=error)) from error
+        raise RpcError(REQUEST_FAILED, "Microsoft device login unavailable") from error
     if not isinstance(answer, dict) or not answer.get("device_code"):
-        raise RpcError(REQUEST_FAILED, container.text("errors.msStart", error=answer))
-    flow = str(answer.get("device_code"))
+        raise RpcError(REQUEST_FAILED, "Microsoft device login unavailable")
+    flow = secrets.token_urlsafe(24)
+    verification_uri = answer.get("verification_uri") or ""
+    url = urllib.parse.urlsplit(verification_uri)
+    if url.scheme != "https" or url.hostname not in {"microsoft.com", "www.microsoft.com", "login.microsoftonline.com", "login.live.com", "aka.ms"} or url.username or url.password:
+        raise RpcError(REQUEST_FAILED, "Invalid device verification URI")
+    session = container.host.auth_begin()
+    try:
+        container.host.auth_open(verification_uri)
+    except RpcError:
+        container.host.auth_end(session)
+        raise
     with _LOCK:
         _FLOWS[flow] = {
+            "device": str(answer["device_code"]),
+            "session": session,
             "interval": float(answer.get("interval") or 5),
             "expires": time.time() + float(answer.get("expires_in") or 900),
             "created": time.time(),
+            "next_poll": time.time() + float(answer.get("interval") or 5),
         }
     return {
         "flow": flow,
@@ -70,20 +84,23 @@ def poll(container, flow: str) -> dict[str, Any]:
     if state is None:
         return {"state": "failed", "error": container.text("errors.msFlowMissing")}
     if time.time() > state["expires"]:
-        with _LOCK:
-            _FLOWS.pop(flow, None)
+        cancel(container, flow)
         return {"state": "failed", "error": container.text("errors.msExpired")}
+    with _LOCK:
+        if state.get("next_poll", 0) > time.time():
+            return {"state": "pending", "interval": state["interval"]}
+        state["next_poll"] = time.time() + state["interval"]
     body = urllib.parse.urlencode(
         {
             "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
             "client_id": client_id(container),
-            "device_code": flow,
+            "device_code": state["device"],
         }
     )
     try:
-        answer = container.http.fetch_json(TOKEN, body=body, method="POST")
+        answer = container.http.fetch_json(TOKEN, body=body, method="POST", headers={"Content-Type": "application/x-www-form-urlencoded"})
     except Exception as error:  # noqa: BLE001 - a network error is retried by the page
-        return {"state": "pending", "error": str(error)}
+        return {"state": "pending"}
     if not isinstance(answer, dict):
         return {"state": "pending"}
     error_code = answer.get("error")
@@ -92,19 +109,17 @@ def poll(container, flow: str) -> dict[str, Any]:
     if error_code == "slow_down":
         with _LOCK:
             state["interval"] = float(answer.get("interval") or state["interval"] + 5)
+            state["next_poll"] = time.time() + state["interval"]
         return {"state": "pending", "interval": state["interval"]}
     if error_code:
-        with _LOCK:
-            _FLOWS.pop(flow, None)
-        return {"state": "failed", "error": answer.get("error_description") or error_code}
+        cancel(container, flow)
+        return {"state": "failed", "error": "Microsoft device authorization failed"}
     try:
         profile = _exchange(container, str(answer.get("access_token") or ""))
     except RpcError as error:
-        with _LOCK:
-            _FLOWS.pop(flow, None)
+        cancel(container, flow)
         return {"state": "failed", "error": error.message}
-    with _LOCK:
-        _FLOWS.pop(flow, None)
+    cancel(container, flow)
     container.accounts.store(
         {
             "name": profile["name"],
@@ -115,6 +130,23 @@ def poll(container, flow: str) -> dict[str, Any]:
         token=profile["accessToken"],
     )
     return {"state": "done", "name": profile["name"], "uuid": profile["uuid"]}
+
+
+def cancel(container, flow: str) -> None:
+    with _LOCK:
+        state = _FLOWS.pop(flow, None)
+    if state:
+        try:
+            container.host.auth_end(state["session"])
+        except RpcError:
+            pass
+
+
+def close(container):
+    with _LOCK:
+        handles = list(_FLOWS)
+    for handle in handles:
+        cancel(container, handle)
 
 
 def _exchange(container, ms_token: str) -> dict[str, str]:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hanafubuki_extension import INVALID_PARAMS, RpcError
+from mc_launcher.errors import INVALID_PARAMS, RpcError
 
 
 def query_block(container, panel: str, block: str, context: dict[str, Any]) -> dict[str, Any]:

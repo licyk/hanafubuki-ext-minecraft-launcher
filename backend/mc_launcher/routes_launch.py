@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hanafubuki_extension import INVALID_PARAMS, RpcError
+from mc_launcher.errors import INVALID_PARAMS, RpcError
 
 from mc_launcher.app import route
 from mc_launcher.state import publish
@@ -135,3 +135,12 @@ def java_remove(backend, frame: str, params: dict[str, Any], context: dict[str, 
     backend.container.settings.set("JavaRemovedList", removed)
     publish(backend.container)
     return {"java": entries}
+
+@route("accounts.msCancel")
+def accounts_ms_cancel(backend, frame, params, context):
+    from mc_launcher.auth import ms
+    flow = params.get("flow")
+    if not isinstance(flow, str):
+        raise RpcError(INVALID_PARAMS, "Invalid login session")
+    ms.cancel(backend.container, flow)
+    return {"cancelled": True}

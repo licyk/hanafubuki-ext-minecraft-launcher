@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 from mc_launcher.instance.model import MinecraftInstance, instance_from_view
 
@@ -22,7 +22,7 @@ def find(container, instance_id: str) -> MinecraftInstance | None:
         view = container.host.instances_get({"id": instance_id})
     except RpcError:
         return None
-    if not isinstance(view, dict) or not view.get("id"):
+    if not isinstance(view, dict) or not view.get("id") or view.get("type") != TYPE_ID:
         return None
     cached = _CACHE.get(instance_id)
     if cached is not None and cached.root == (view.get("path") or "") and cached.components == (
@@ -47,7 +47,7 @@ def list_all(container) -> list[MinecraftInstance]:
     instances = result.get("instances") if isinstance(result, dict) else None
     if not isinstance(instances, list):
         return []
-    return [instance_from_view(view) for view in instances if isinstance(view, dict)]
+    return [instance_from_view(view) for view in instances if isinstance(view, dict) and view.get('type') == TYPE_ID]
 
 
 def forget(instance_id: str) -> None:

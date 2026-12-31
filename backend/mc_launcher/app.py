@@ -4,15 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import locale
 from typing import Any
 
-from hanafubuki_extension import (
-    INVALID_PARAMS,
-    REQUEST_FAILED,
-    Handler,
-    Host,
-    RpcError,
-)
+from mc_launcher.errors import INVALID_PARAMS, REQUEST_FAILED, RpcError
+
+Host = Any
 
 from mc_launcher.container import Container
 
@@ -37,19 +34,12 @@ REQUIRED_METHODS = frozenset(
 )
 
 
-class Backend(Handler):
+class Backend:
     """The launcher backend."""
 
     def __init__(self, container: Container | None = None) -> None:
         self.container = container or Container()
         self._host: Host | None = None
-
-    def hooks(self) -> list[str]:
-        hooks = super().hooks()
-        for name in ("diagnostics",):
-            if name in hooks:
-                hooks.remove(name)
-        return hooks
 
     def activate(self, host: Host) -> None:
         self._host = host
@@ -59,6 +49,9 @@ class Backend(Handler):
         container.host = host
         container.platform = info.get("platform") or "windows"
         container.locale = info.get("locale") or "en"
+        if container.locale == "auto":
+            container.locale = locale.getlocale()[0] or "en"
+        container.locale = "zh" if container.locale.lower().startswith(("zh", "chinese")) else "en"
         container.instances_dir = info.get("instancesDir") or ""
         container.data_dir = params.get("dataDir") or ""
         if not container.data_dir:
@@ -75,6 +68,9 @@ class Backend(Handler):
     def deactivate(self, host: Host) -> None:
         self.container.downloads and self.container.downloads.stop()
         self.container.launch and self.container.launch.stop()
+        self.container.events and self.container.events.stop()
+        from mc_launcher.auth import ms
+        ms.close(self.container)
 
     def shutdown(self, host: Host) -> None:
         self.deactivate(host)

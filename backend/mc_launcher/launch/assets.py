@@ -6,7 +6,7 @@ import json
 import os
 from typing import Any
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
+from mc_launcher.errors import REQUEST_FAILED, RpcError
 
 
 def ensure_asset_index(container, version, assets_root: str) -> str:

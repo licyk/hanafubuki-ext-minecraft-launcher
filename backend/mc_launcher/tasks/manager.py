@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from typing import Any
 
-from hanafubuki_extension import RpcError, UNAVAILABLE
+from mc_launcher.errors import RpcError, UNAVAILABLE
 
 
 class TaskManager:
@@ -21,6 +21,8 @@ class TaskManager:
         host = self.container.host
         try:
             task_id = host.tasks_begin(title, instance_id=instance_id)
+            if isinstance(task_id, dict):
+                task_id = task_id.get('taskId') or task_id.get('id')
         except RpcError as error:
             if error.code == UNAVAILABLE:
                 return "", threading.Event()

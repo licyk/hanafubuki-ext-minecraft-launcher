@@ -6,7 +6,7 @@ import os
 import zipfile
 from typing import Any
 
-from hanafubuki_extension import REQUEST_FAILED, RpcError
+from mc_launcher.errors import REQUEST_FAILED, RpcError
 
 from mc_launcher.download import modpack
 

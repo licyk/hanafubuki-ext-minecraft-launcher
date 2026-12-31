@@ -5,9 +5,26 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from hanafubuki_extension import INVALID_PARAMS, RpcError
+from mc_launcher.errors import INVALID_PARAMS, RpcError
 
 from mc_launcher.app import route
+
+
+def public_values(values):
+    """Keep bearer/refresh tokens and API keys out of unsolicited state."""
+    result = dict(values)
+    entries = result.get("LoginMsJson")
+    if isinstance(entries, dict):
+        result["LoginMsJson"] = {
+            name: {key: record.get(key) for key in ("type", "uuid")}
+            for name, record in entries.items() if isinstance(record, dict)
+        }
+    # The settings view uses a write-only input for this value.
+    if "CurseForgeKey" in result:
+        result["CurseForgeKey"] = ""
+    if "Proxy" in result:
+        result["Proxy"] = ""
+    return result
 
 
 def build_state(container, context: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -18,7 +35,7 @@ def build_state(container, context: dict[str, Any] | None = None) -> dict[str, A
         "locale": container.locale,
         "instancesDir": container.instances_dir,
         "strings": container.strings,
-        "settings": {"global": settings.values(None) if settings else {}},
+        "settings": {"global": public_values(settings.values(None)) if settings else {}},
         "folders": container.folders.snapshot() if container.folders else {"list": [], "selected": ""},
         "launch": container.launch.snapshot() if container.launch else None,
         "downloads": container.downloads.snapshot() if container.downloads else {"jobs": [], "speed": 0},
@@ -49,7 +66,7 @@ def settings_get(backend, frame: str, params: dict[str, Any], context: dict[str,
     instance_id = params.get("instanceId") or context.get("instanceId")
     settings = backend.container.settings
     return {
-        "values": settings.values(instance_id),
+        "values": public_values(settings.values(instance_id)),
         "declared": settings.declared(instance_id),
         "scope": "instance" if instance_id else "global",
     }
@@ -68,7 +85,7 @@ def settings_patch(backend, frame: str, params: dict[str, Any], context: dict[st
     except ValueError as error:
         raise RpcError(INVALID_PARAMS, str(error)) from error
     publish(backend.container)
-    return {"values": values}
+    return {"values": public_values(values)}
 
 
 @route("settings.reset")
@@ -79,7 +96,7 @@ def settings_reset(backend, frame: str, params: dict[str, Any], context: dict[st
     instance_id = params.get("instanceId") or context.get("instanceId")
     backend.container.settings.reset([str(key) for key in keys], instance_id)
     publish(backend.container)
-    return {"values": backend.container.settings.values(instance_id)}
+    return {"values": public_values(backend.container.settings.values(instance_id))}
 
 
 @route("folders.list")

@@ -46,7 +46,7 @@ def test_settings_patch_writes_through_the_frame():
 
 
 def test_unknown_frame_method_is_invalid():
-    from hanafubuki_extension import RpcError
+    from mc_launcher.errors import RpcError
 
     backend, host, container = _backend()
     try:

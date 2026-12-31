@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 from typing import Any, Callable
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 PUSH_INTERVAL_SECONDS = 0.25
 

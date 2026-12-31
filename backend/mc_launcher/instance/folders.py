@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from hanafubuki_extension import RpcError
+from mc_launcher.errors import RpcError
 
 FOLDER_SEPARATOR = ">"
 
@@ -62,7 +62,7 @@ class FolderList:
         candidates: list[str] = []
         if self.container.instances_dir:
             candidates.append(self.container.instances_dir)
-        candidates.append(os.path.join(os.path.expanduser("~"), ".minecraft"))
+        # External Minecraft roots are added explicitly by the user; no automatic scan.
         found: list[dict[str, str]] = []
         for path in candidates:
             if os.path.isdir(path) and path not in [folder["path"] for folder in found]:

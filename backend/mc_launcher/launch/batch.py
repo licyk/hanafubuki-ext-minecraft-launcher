@@ -9,6 +9,10 @@ def write_launch_script(container, model) -> str:
     """Write `<core>/Launch.bat`, which runs exactly what the launcher would."""
     from mc_launcher.launch.command import build_command
 
+    account = container.accounts.current() if container.accounts else None
+    if account and account.get("type") == "ms":
+        from mc_launcher.errors import REQUEST_FAILED, RpcError
+        raise RpcError(REQUEST_FAILED, "Exporting a Microsoft-authenticated launch script would expose a secret.")
     plan = build_command(container, model)
     path = os.path.join(model.core, "Launch.bat")
     lines = [

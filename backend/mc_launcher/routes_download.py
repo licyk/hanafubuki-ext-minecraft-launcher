@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from hanafubuki_extension import INVALID_PARAMS, REQUEST_FAILED, RpcError
+from mc_launcher.errors import INVALID_PARAMS, REQUEST_FAILED, RpcError
 
 from mc_launcher.app import route
 from mc_launcher.state import publish
