@@ -107,7 +107,7 @@ def test_unknown_archive_is_reported():
 
 
 def test_safe_target_refuses_an_escape():
-    root = tempfile.mkdtemp()
+    root = os.path.realpath(tempfile.mkdtemp())
     assert modpack.safe_target(root, "mods/example.jar").startswith(root)
     with pytest.raises(ValueError):
         modpack.safe_target(root, "../outside.txt")

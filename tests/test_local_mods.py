@@ -23,7 +23,7 @@ class _Downloads:
 
 
 def _game(files: dict[str, str]) -> str:
-    game = tempfile.mkdtemp()
+    game = os.path.realpath(tempfile.mkdtemp())
     mods = os.path.join(game, "mods")
     os.makedirs(mods, exist_ok=True)
     for name, content in files.items():
@@ -85,7 +85,7 @@ def test_queue_update_targets_the_new_name():
 
 
 def test_resource_targets_land_in_their_folders():
-    game = tempfile.mkdtemp()
+    game = os.path.realpath(tempfile.mkdtemp())
     model = _Model(game)
     assert local_mods.target_path(model, "mod", "x.jar").endswith(os.path.join("mods", "x.jar"))
     assert local_mods.target_path(model, "shader", "x.zip").endswith(

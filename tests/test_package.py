@@ -8,7 +8,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT / "scripts"))
-from package import build
+from package import build, check_manifest
+
+
+def test_packaging_manifest_requires_correct_host_version():
+    manifest = json.loads((ROOT / "extension.json").read_text("utf-8"))
+    check_manifest(manifest)
+    with pytest.raises(SystemExit, match="requires Hanafubuki 0.5.3"):
+        check_manifest({**manifest, "engines": {"hanafubuki": ">=0.5.0"}})
 
 
 def test_native_archive_and_feed(tmp_path):

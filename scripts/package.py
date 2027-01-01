@@ -62,6 +62,7 @@ def package_files() -> list[Path]:
 
 def build(out: Path | None = None) -> Path:
     data = manifest()
+    check_manifest(data)
     out = out or DIST
     out.mkdir(parents=True, exist_ok=True)
     for name in ("entry", "style"):
@@ -104,13 +105,11 @@ def check_manifest(data: dict) -> None:
     pattern = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
     if not pattern.match(data.get("id", "")):
         raise SystemExit(f"the id {data.get('id')!r} is not reverse-DNS")
-    if data.get("engines", {}).get("hanafubuki") != ">=0.5.0":
-        raise SystemExit("v2 package requires Hanafubuki 0.5.0")
+    if data.get("engines", {}).get("hanafubuki") != ">=0.5.3":
+        raise SystemExit("v2 package requires Hanafubuki 0.5.3")
 
 
 def main() -> int:
-    data = manifest()
-    check_manifest(data)
     archive = build()
     print(archive)
     return 0

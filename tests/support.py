@@ -21,7 +21,7 @@ class FakeHost:
     protocol_version = 2
 
     def __init__(self, data_dir: str | None = None, platform: str = "windows") -> None:
-        self.data_dir = data_dir or tempfile.mkdtemp(prefix="mc-launcher-")
+        self.data_dir = os.path.realpath(data_dir or tempfile.mkdtemp(prefix="mc-launcher-"))
         self.platform = platform
         self.instances: dict[str, dict[str, Any]] = {}
         self.state: list[Any] = []

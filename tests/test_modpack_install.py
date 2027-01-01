@@ -38,7 +38,7 @@ def _modrinth_archive() -> str:
 
 def test_overrides_land_in_the_instance():
     container = _container()
-    target = os.path.join(tempfile.mkdtemp(), "instance")
+    target = os.path.join(os.path.realpath(tempfile.mkdtemp()), "instance")
     result = modpack_install.install(container, _modrinth_archive(), target)
     assert result["copied"] == 2
     assert os.path.isfile(os.path.join(target, "config", "example.toml"))
@@ -50,7 +50,7 @@ def test_a_non_empty_target_is_refused_without_overwrite():
     from mc_launcher.errors import RpcError
 
     container = _container()
-    target = os.path.join(tempfile.mkdtemp(), "instance")
+    target = os.path.join(os.path.realpath(tempfile.mkdtemp()), "instance")
     os.makedirs(target)
     with open(os.path.join(target, "existing.txt"), "w", encoding="utf-8") as handle:
         handle.write("x")
