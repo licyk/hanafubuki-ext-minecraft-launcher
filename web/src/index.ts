@@ -34,7 +34,7 @@ export default defineExtension({activate(api){
    const t=(lang==="zh"?zh:en).native;
    contributions.forEach(item=>item.dispose());
    contributions=[
-    api.contribute.page({id:"launcher",title:"Minecraft",description:t.description,home:true,titleBar:false,icon,component:views.launcher}),
+    api.contribute.page({id:"launcher",title:"Minecraft",description:t.description,home:true,titleBar:false,webuiTab:false,icon,component:views.launcher}),
     api.contribute.slot({id:"status",slot:"home:status",title:t.status,component:views.status}),
     api.contribute.slot({id:"global-settings",slot:"settings:sections",title:"Minecraft",order:10,icon,component:views.global}),
     ...(["overview","settings","mods","export"] as const).map((id,i)=>api.contribute.slot({id:"minecraft-"+id,slot:"management:sections",title:t[id],group:"minecraft",groupTitle:"Minecraft",types:[TYPE],order:10*(i+1),component:views[id]})),

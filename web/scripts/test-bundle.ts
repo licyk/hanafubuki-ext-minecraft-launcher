@@ -23,7 +23,7 @@ const api={backend:{url:"http://127.0.0.1:32100"},meta:{host:{bridgeToken:"test-
  contribute:{page(v:any){pages.push(v);return{dispose(){}};},slot(v:any){slots.push(v);return{dispose(){}};}},
  onDispose(fn:any){callbacks.push(fn);return{dispose(){}};}};
 await entry.default.activate(api);
-assert.equal(pages.length,1);assert.equal(pages[0].id,"launcher");assert.equal(pages[0].home,true);
+assert.equal(pages.length,1);assert.equal(pages[0].id,"launcher");assert.equal(pages[0].home,true);assert.equal(pages[0].webuiTab,false);
 assert.equal(slots.length,6);
 assert.equal(slots.filter(s=>s.slot==="management:sections").length,4);
 for(const s of slots.filter(s=>s.slot==="management:sections"))assert.deepEqual(s.types,["io.github.licyk.minecraft-launcher:minecraft"]);
