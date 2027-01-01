@@ -57,6 +57,8 @@ def set_enabled(container, model, path: str, enabled: bool) -> dict[str, Any]:
             base = base[: -len(suffix)]
             break
     target = os.path.join(folder, base if enabled else base + ".disabled")
+    if os.path.islink(target):
+        raise OSError("Refusing symlinked mod file")
     if os.path.exists(target) and os.path.normcase(target) != os.path.normcase(path):
         raise FileExistsError(target)
     os.replace(path, target)
@@ -71,8 +73,10 @@ def delete(container, model, path: str, permanent: bool = False) -> None:
         if base.lower().endswith(suffix):
             base = base[: -len(suffix)]
             break
-    for candidate in {name, base, base + ".disabled", base + ".old"}:
-        target = os.path.join(folder, candidate)
+    targets = [os.path.join(folder, candidate) for candidate in sorted({name, base, base + ".disabled", base + ".old"})]
+    if any(os.path.islink(target) for target in targets):
+        raise OSError("Refusing symlinked mod file")
+    for target in targets:
         if not os.path.isfile(target):
             continue
         if permanent:
@@ -82,8 +86,8 @@ def delete(container, model, path: str, permanent: bool = False) -> None:
             from send2trash import send2trash  # type: ignore[import-not-found]
 
             send2trash(target)
-        except Exception:  # noqa: BLE001 - a fallback removal is better than a silent no-op
-            os.remove(target)
+        except Exception as error:  # noqa: BLE001
+            raise OSError("Recycle bin unavailable; choose explicit permanent removal instead") from error
 
 
 def check_updates(container, model) -> str:
@@ -144,7 +148,14 @@ FOLDERS = {
 
 def target_path(model, kind: str, name: str) -> str:
     """Where a downloaded resource belongs in a version, by its kind."""
+    from pathlib import Path
+
+    if not name or name in {".", ".."} or any(ch in name for ch in "/\\:"):
+        raise ValueError("Invalid resource filename")
     folder = FOLDERS.get(kind, "mods")
-    directory = os.path.join(model.game_path, folder)
-    os.makedirs(directory, exist_ok=True)
-    return os.path.join(directory, name)
+    directory = Path(model.game_path) / folder
+    target = directory / name
+    if any(p.is_symlink() or getattr(p, "is_junction", lambda: False)() for p in (target, *target.parents)):
+        raise ValueError("Unsafe resource path")
+    directory.mkdir(parents=True, exist_ok=True)
+    return str(target)

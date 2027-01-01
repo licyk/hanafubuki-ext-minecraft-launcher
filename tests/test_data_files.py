@@ -29,7 +29,7 @@ def test_every_frame_string_exists_in_both_locales():
 
 def test_native_manifest_and_provider():
     manifest = _load("extension.json")
-    assert manifest["engines"]["hanafubuki"] == ">=0.5.0"
+    assert manifest["engines"]["hanafubuki"] == ">=0.5.3"
     assert manifest["frontend"]["entry"] == "dist/index.js"
     assert manifest["backend"]["runtime"] == "python"
     descriptor = _load("backend","mc_launcher","descriptor.json")

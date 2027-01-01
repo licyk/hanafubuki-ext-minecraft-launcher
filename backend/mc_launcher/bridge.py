@@ -78,6 +78,26 @@ class BridgeHost:
         rows = self._invoke(self.client.instances_of_type, TYPE_ID)
         return {"instances": [project(s) for s in rows if s.get("install", {}).get("type") == TYPE_ID]}
 
+    def operation_snapshot(self, instance_id):
+        snap = self._invoke(self.client.instances_get, instance_id)
+        project(snap)
+        identity = snap["install"].get("instanceIdentity")
+        revision = snap["instance"].get("configRevision")
+        if not isinstance(identity, str) or not identity or type(revision) is not int:
+            raise RpcError(REQUEST_FAILED, "Instance identity or revision unavailable")
+        return snap, identity, revision
+
+    def run_operation(self, instance_id, operation, values):
+        _, identity, revision = self.operation_snapshot(instance_id)
+        values = {key: value for key, value in values.items() if key not in
+                  {"expectedInstanceIdentity", "expectedConfigRevision", "expectedTypeId"}}
+        result = self._invoke(self.client.instances_run_operation, instance_id, operation, values,
+                              expected_instance_identity=identity, expected_config_revision=revision,
+                              expected_type_id=TYPE_ID)
+        if not isinstance(result, dict) or "result" not in result:
+            raise RpcError(REQUEST_FAILED, "Host operation returned no result")
+        return result["result"]
+
     def instance_configuration(self, instance_id):
         snap = self._invoke(self.client.instances_get, instance_id)
         project(snap)
@@ -89,7 +109,8 @@ class BridgeHost:
             raise RpcError(REQUEST_FAILED, "Invalid instance type")
         snap = self._invoke(self.client.instances_import, {
             "name": params["name"], "type": TYPE_ID, "installDir": params["path"],
-            "componentPaths": params["componentPaths"], "spec": params["values"]})
+            "componentPaths": params["componentPaths"], "spec": params["values"],
+            "externalComponents": params.get("externalComponents", [])})
         return project(snap)
 
     @staticmethod

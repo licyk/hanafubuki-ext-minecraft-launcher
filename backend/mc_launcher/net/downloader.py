@@ -97,6 +97,10 @@ class DownloadQueue:
         if thread is not None and thread.is_alive():
             thread.join(timeout=2.0)
 
+    def has_active(self) -> bool:
+        with self._lock:
+            return any(job.status in ("queued", "running") for job in self._jobs.values())
+
     def snapshot(self) -> dict[str, Any]:
         with self._lock:
             jobs = [self._jobs[job_id].to_json() for job_id in self._order[-50:]]

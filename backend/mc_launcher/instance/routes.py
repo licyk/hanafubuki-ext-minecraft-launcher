@@ -148,34 +148,43 @@ def versions_import(backend, frame: str, params: dict[str, Any], context: dict[s
 
 def import_folder(container, path: str, name: str, game_path: str | None = None) -> dict[str, Any]:
     """Import one version folder through the host, as a ready instance."""
-    # Host v0.5.0 forbids a component equal to or containing core; both classic
-    # layouts (.minecraft root and root-isolated version) violate that rule.
-    # An existing, explicitly chosen game directory or conventional isolated
-    # child can be represented safely. Never move or duplicate game data.
+    # Shared parent/sibling game roots are external so the host never deletes
+    # or migrates them with a particular version. Do not follow symlink/junction
+    # aliases or move files to manufacture a valid layout.
     from pathlib import Path
-    core = Path(path).resolve()
+
+    def checked_dir(value):
+        candidate = Path(value) if isinstance(value, str) else None
+        if candidate is None or not candidate.is_absolute() or not candidate.is_dir():
+            raise RpcError(INVALID_PARAMS, container.text("native.gamePathRequired"))
+        if any(part.is_symlink() or getattr(part, "is_junction", lambda: False)()
+               for part in (candidate, *candidate.parents)):
+            raise RpcError(INVALID_PARAMS, "Symbolic link or junction in instance path")
+        return candidate.resolve(strict=True)
+
+    core = checked_dir(path)
     if not game_path:
-        game_path = str(core / "game")
-    candidate = Path(game_path) if isinstance(game_path, str) else None
-    if candidate is None or not candidate.is_absolute() or not candidate.is_dir():
-        raise RpcError(INVALID_PARAMS, container.text("native.gamePathRequired"))
-    resolved = candidate.resolve()
-    if resolved == core or resolved in core.parents:
+        # Ordinary .minecraft/versions/<version> imports use the shared root.
+        game_path = str(core.parent.parent if core.parent.name == "versions" else core / "game")
+    resolved = checked_dir(game_path)
+    if resolved == core:
         raise RpcError(INVALID_PARAMS, container.text("native.gamePathRequired"))
     isolation = resolved.is_relative_to(core)
     game = str(resolved)
-    java_dir = os.path.join(path, "java")
-    component_paths = {"core": path, "game": game}
-    if os.path.isdir(java_dir):
-        component_paths["java"] = java_dir
+    java_dir = core / "java"
+    component_paths = {"core": str(core), "game": game}
+    external_components = [] if isolation else ["game"]
+    if java_dir.is_dir():
+        component_paths["java"] = str(checked_dir(str(java_dir)))
     values = {"minecraftVersion": name, "loaderType": _loader_type(container, path, name), "isolation": bool(isolation)}
     try:
         result = container.host.instances_import(
             {
                 "type": registry.TYPE_ID,
-                "path": path,
+                "path": str(core),
                 "name": name,
                 "componentPaths": component_paths,
+                "externalComponents": external_components,
                 "values": values,
             }
         )

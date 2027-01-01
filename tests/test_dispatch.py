@@ -34,7 +34,7 @@ def service(tmp_path, monkeypatch):
             assert req["extensionId"] == TYPE_ID.split(":")[0]
             result = {}
             if method == "host.info":
-                result = {"appVersion": "0.5.0", "platform": "linux",
+                result = {"appVersion": "0.5.3", "platform": "linux",
                           "preferences": {"locale": "en", "instancesDir": str(tmp_path / "mc")}}
             elif method == "instances.register_type":
                 assert payload["descriptor"]["name"] == "minecraft"
@@ -47,11 +47,31 @@ def service(tmp_path, monkeypatch):
                 result = next(s for s in snapshots if s["instance"]["id"] == payload["instanceId"])
             elif method == "instances.import":
                 assert payload["type"] == TYPE_ID
-                snap = {"instance": {"id": "test", "componentPaths": {
-                    n: {"path": p} for n, p in payload["componentPaths"].items()}},
-                    "installDir": payload["installDir"], "install": {"type": TYPE_ID, "spec": payload["spec"]}}
+                snap = {"instance": {"id": "test", "configRevision": 1, "componentPaths": {
+                    n: {"path": p, "external": n in payload["externalComponents"]} for n, p in payload["componentPaths"].items()}},
+                    "installDir": payload["installDir"], "install": {"type": TYPE_ID, "spec": payload["spec"], "instanceIdentity": "fixture-identity"}}
                 snapshots.append(snap)
                 result = snap
+            elif method == "instances.run_operation":
+                assert payload["expectedInstanceIdentity"] == "fixture-identity"
+                assert payload["expectedConfigRevision"] == 1
+                assert payload["expectedTypeId"] == TYPE_ID
+                snapshot = next(s for s in snapshots if s["instance"]["id"] == payload["instanceId"])
+                values = {**payload["values"], **{key: payload[key] for key in (
+                    "expectedInstanceIdentity", "expectedConfigRevision", "expectedTypeId")}}
+                loc = {"id": payload["instanceId"], "root": snapshot["installDir"],
+                       "components": snapshot["instance"]["componentPaths"]}
+                req = urllib.request.Request(f"http://127.0.0.1:{app.port}/{app.capability}/provider/operation",
+                    data=json.dumps({"typeId": TYPE_ID, "operation": payload["operation"], "values": values,
+                                     "instance": loc, "taskId": "fixture-task"}).encode(),
+                    headers={"Content-Type": "application/json"})
+                try:
+                    with urllib.request.urlopen(req, timeout=5) as response:
+                        result = {"operationId": "fixture-task", **json.load(response)}
+                except urllib.error.HTTPError:
+                    self.send_response(400)
+                    self.end_headers()
+                    return
             elif method == "credentials.get":
                 result = {"value": creds.get(payload["key"])}
             elif method == "credentials.set":
@@ -128,10 +148,10 @@ def test_instance_import_and_provider(service, monkeypatch):
     rpc("folders.add", {"path": str(root)})
     cards = rpc("versions.list")[1]["result"]["cards"]
     assert any(card["name"] == "1.20.1" for card in cards)
-    assert rpc("versions.import", {"name": "1.20.1", "gamePath": str(root)})[0] == 400
-    game = root / "versions" / "1.20.1" / "game"
-    game.mkdir()
-    result = rpc("versions.import", {"name": "1.20.1", "gamePath": str(game)})[1]["result"]
+    core = root / "versions" / "1.20.1"
+    assert rpc("versions.import", {"name": "1.20.1", "gamePath": str(core)})[0] == 400
+    result = rpc("versions.import", {"name": "1.20.1", "gamePath": str(root)})[1]["result"]
+    assert snaps[0]["instance"]["componentPaths"]["game"] == {"path": str(root), "external": True}
     assert result["id"] == "test"
     rpc("folders.remove", {"path": str(root)})
     assert rpc("versions.list")[1]["result"]["cards"][0]["id"] == "test"
@@ -171,3 +191,49 @@ def test_credentials_and_sse(service):
         assert response.readline() == b"\n"
         app.stream.send({"event": "state"})
         assert response.readline().startswith(b"data: ")
+
+
+def test_exclusive_provider_mutations_and_cancellation(service):
+    app, calls, rpc, request, tmp, snaps, _ = service
+    root = tmp / "mc"
+    make_version_folder(str(root), "1.20.1", fixture("version-vanilla.json"))
+    rpc("folders.add", {"path": str(root)})
+    assert rpc("versions.import", {"name": "1.20.1"})[0] == 200
+    mods = root / "mods"
+    mods.mkdir()
+    mod = mods / "test.jar"
+    mod.write_bytes(b"mock mod")
+    outside = tmp / "outside.jar"
+    outside.write_bytes(b"untouched")
+    assert rpc("mods.setEnabled", {"instanceId": "test", "path": str(outside), "enabled": False})[0] == 400
+    assert outside.read_bytes() == b"untouched"
+    assert rpc("mods.setEnabled", {"instanceId": "test", "path": str(mod), "enabled": False})[0] == 200
+    assert not mod.exists()
+    disabled = mods / "test.jar.disabled"
+    assert disabled.read_bytes() == b"mock mod"
+    assert "instances.run_operation" in calls
+    assert rpc("mods.delete", {"instanceId": "test", "path": str(disabled), "permanent": True})[0] == 400
+    assert disabled.exists()
+    assert rpc("settings.patch", {"instanceId": "test", "patch": {"VersionArgumentIndieV2": True}})[0] == 200
+    assert rpc("settings.get", {"instanceId": "test"})[1]["result"]["values"]["VersionArgumentIndieV2"] is True
+    prefix = f"/{app.capability}/provider/"
+    data = {"typeId": TYPE_ID, "operation": "mods.setEnabled", "taskId": "cancelled-fixture",
+            "instance": {"id": "test", "root": snaps[0]["installDir"],
+                         "components": snaps[0]["instance"]["componentPaths"]},
+            "values": {"path": str(disabled), "enabled": True,
+                       "expectedInstanceIdentity": "fixture-identity", "expectedConfigRevision": 1,
+                       "expectedTypeId": TYPE_ID}}
+    assert request(prefix + "operation_cancel", {"typeId": TYPE_ID, "operation": data["operation"],
+                   "taskId": data["taskId"]}, token=None)[0] == 200
+    assert request(prefix + "operation", data, token=None)[0] == 400
+    assert disabled.exists()
+    stale = {**data, "taskId": "stale", "values": {**data["values"], "expectedConfigRevision": 0}}
+    assert request(prefix + "operation", stale, token=None)[0] == 400
+    assert request(prefix + "operation", data, origin="http://tauri.localhost")[0] == 403
+    with app.operations.mutation_lock:
+        assert request(prefix + "operation", {**data, "taskId": "busy"}, token=None)[0] == 400
+    assert disabled.exists()
+    assert rpc("mods.delete", {"instanceId": "test", "path": str(disabled), "permanent": True, "confirmed": True})[0] == 200
+    assert not disabled.exists()
+    assert rpc("instances.delete", {"instanceId": "test", "permanent": True})[0] == 400
+    assert root.is_dir() and outside.exists()

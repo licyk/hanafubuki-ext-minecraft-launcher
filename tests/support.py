@@ -87,7 +87,7 @@ class FakeHost:
     def instances_import(self, params: dict[str, Any]) -> dict[str, str]:
         instance_id = f"imported-{len(self.instances) + 1}"
         components = {
-            name: {"path": path, "external": False}
+            name: {"path": path, "external": name in params.get("externalComponents", [])}
             for name, path in (params.get("componentPaths") or {}).items()
         }
         self.instances[instance_id] = {

@@ -161,7 +161,7 @@
     "export": "Export modpack",
     "status": "Minecraft status",
     "saved": "Saved",
-    "gamePathRequired": "Select a separate existing game directory (e.g. version/game). Hanafubuki 0.5.0 cannot import a game directory equal to or containing the version core.",
+    "gamePathRequired": "Select an existing shared Minecraft root or a separate game directory (e.g. version/game). The game directory cannot equal the version core.",
     "emptyMods": "No local mods found in this instance.",
     "includeAssets": "Include assets",
     "repairFiles": "Repair game files",

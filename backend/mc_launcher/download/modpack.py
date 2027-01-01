@@ -236,4 +236,8 @@ def safe_target(root: str, relative: str) -> str:
     root_norm = os.path.normpath(root)
     if os.path.commonpath([root_norm, target]) != root_norm:
         raise ValueError(f"{relative} would leave the instance")
+    from pathlib import Path
+    path = Path(target).absolute()
+    if any(p.is_symlink() or getattr(p, "is_junction", lambda: False)() for p in (path, *path.parents)):
+        raise ValueError("Unsafe modpack target path")
     return target

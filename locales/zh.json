@@ -161,7 +161,7 @@
     "export": "导出整合包",
     "status": "Minecraft 状态",
     "saved": "已保存",
-    "gamePathRequired": "选择独立的现有游戏目录（例如版本目录/game）。Hanafubuki 0.5.0 不支持游戏目录等于或包含版本核心目录的布局。",
+    "gamePathRequired": "选择现有的共享 Minecraft 根目录或独立游戏目录（例如版本目录/game）。游戏目录不可等于版本核心目录。",
     "emptyMods": "此实例中没有发现本地 Mod。",
     "includeAssets": "包含资源",
     "repairFiles": "修复游戏文件",

@@ -14,6 +14,7 @@ from mc_launcher.app import Backend
 from mc_launcher.bridge import BridgeHost, EventStream, TYPE_ID
 from mc_launcher.errors import RpcError, INVALID_PARAMS
 from mc_launcher.instance import registry
+from mc_launcher.instance.provider_ops import OperationController, BOUNDED, LONG_LOCAL
 
 MAX_BODY = 1024 * 1024
 
@@ -32,6 +33,7 @@ class MinecraftApp(ExtensionApp):
         self.backend = Backend()
         self.capability = secrets.token_urlsafe(32)
         self.port = 0
+        self.operations = OperationController(self.backend, self.bridge)
 
     def activate(self):
         self.backend.activate(self.bridge)
@@ -55,11 +57,24 @@ class MinecraftApp(ExtensionApp):
             raise RpcError(INVALID_PARAMS, "Not a Minecraft instance")
         if context.get("instanceId") and params.get("instanceId") and context["instanceId"] != params["instanceId"]:
             raise RpcError(INVALID_PARAMS, "Scope mismatch")
+        if method in {"instances.rename", "instances.delete"}:
+            raise RpcError(INVALID_PARAMS, "Use the host instance lifecycle to rename or delete instances")
+        if method in BOUNDED and instance_id:
+            return self.bridge.run_operation(instance_id, method, params)
+        # Long operations and the private JVM runner cannot be held indefinitely
+        # over the host's finite HTTP operation deadline. Retain their own queue
+        # and serialize dispatch against short provider operations locally.
+        if method in LONG_LOCAL:
+            return self.operations.local_call(frame, method, params, context)
         return self.backend.frame_call(self.bridge, frame, method, params, context)
 
     def provider(self, hook, data):
         if data.get("typeId") != TYPE_ID:
             raise ValueError("Unknown type")
+        if hook == "operation_cancel":
+            return self.operations.cancel(data)
+        if hook == "operation":
+            return self.operations.run(data)
         values = data.get("values", {})
         if not isinstance(values, dict):
             raise ValueError("Invalid values")

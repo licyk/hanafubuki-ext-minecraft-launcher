@@ -26,10 +26,10 @@ def test_native_archive_and_feed(tmp_path):
         assert not any(n.startswith(("ui/","schemas/","web/","tests/","panels/","types/")) or "\\" in n or "__pycache__" in n for n in names)
         assert "hanafubuki-extension.toml" not in names
         manifest=json.loads(bundle.read("extension.json"))
-        assert b"hanafubuki-extension==0.5.0" in bundle.read("requirements.txt")
+        assert b"hanafubuki-extension==0.5.3" in bundle.read("requirements.txt")
         assert b"__hanafubukiRuntime" in bundle.read("dist/index.js")
     jsonschema.validate(manifest,json.loads(schema.read_text("utf-8")))
-    assert manifest["engines"]["hanafubuki"]==">=0.5.0"
+    assert manifest["engines"]["hanafubuki"]==">=0.5.3"
     assert entry["version"]==manifest["version"]
     assert entry["download_url"].endswith("/v"+entry["version"]+"/"+archive.name)
     assert entry["sha256"]==hashlib.sha256(archive.read_bytes()).hexdigest()
