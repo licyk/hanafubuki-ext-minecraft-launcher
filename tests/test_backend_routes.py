@@ -105,3 +105,18 @@ def test_state_answers_native_home_status():
     state = backend.frame_call(None, "launcher", "state", {}, {})
     assert "folders" in state and "launch" in state
     assert state["launch"]["running"] is False
+
+
+def test_bulk_import_preserves_shared_game_root(tmp_path):
+    backend, host, container = _backend()
+    root = tmp_path / ".minecraft"
+    make_version_folder(str(root), "1.20.1", fixture("version-vanilla.json"))
+    make_version_folder(str(root), "1.20.2", fixture("version-vanilla.json"))
+    (root / "saves").mkdir()
+    (root / "saves" / "keep.txt").write_text("shared data", encoding="utf-8")
+    result = backend.frame_call(None, "launcher", "instances.importFolder", {"path": str(root)}, {})
+    assert len(result["imported"]) == 2 and not result["failures"]
+    for row in host.instances.values():
+        assert row["components"]["game"] == {"path": str(root.resolve()), "external": True}
+        assert not row["components"]["core"]["external"]
+    assert (root / "saves" / "keep.txt").read_text("utf-8") == "shared data"

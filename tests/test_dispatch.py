@@ -163,7 +163,8 @@ def test_instance_import_and_provider(service, monkeypatch):
     assert request(prefix + "validate_spec", data, token=None) == (200, {})
     assert request(prefix + "validate_spec", data, origin="http://tauri.localhost")[0] == 403
     assert request("/provider/validate_spec", data)[0] == 403
-    from mc_launcher.download import mojang
+    from mc_launcher.download import loaders, mojang
+    monkeypatch.setattr(loaders, "versions_for", lambda *_: [])
     monkeypatch.setattr(mojang, "version_ids", lambda _: ["1.20.1"])
     monkeypatch.setattr(mojang, "version_json", lambda *_: fixture("version-vanilla.json"))
     assert request(prefix + "install_options", {**data, "source": "minecraftVersions"}, token=None)[1][0]["value"] == "1.20.1"

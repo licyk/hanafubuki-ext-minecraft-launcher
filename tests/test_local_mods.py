@@ -91,3 +91,22 @@ def test_resource_targets_land_in_their_folders():
     assert local_mods.target_path(model, "shader", "x.zip").endswith(
         os.path.join("shaderpacks", "x.zip")
     )
+
+
+def test_resource_target_rejects_escape_and_symlink(tmp_path):
+    import pytest
+    game = tmp_path / "game"
+    game.mkdir()
+    with pytest.raises(ValueError):
+        local_mods.target_path(_Model(str(game)), "mod", "../outside.jar")
+    with pytest.raises(ValueError):
+        local_mods.target_path(_Model(str(game)), "mod", "nested\\bad.jar")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    try:
+        (game / "mods").symlink_to(outside, target_is_directory=True)
+    except OSError:
+        pytest.skip("Symlink creation unavailable")
+    with pytest.raises(ValueError):
+        local_mods.target_path(_Model(str(game)), "mod", "x.jar")
+    assert not list(outside.iterdir())
