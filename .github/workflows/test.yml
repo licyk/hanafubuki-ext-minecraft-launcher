@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - uses: oven-sh/setup-bun@v2
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         working-directory: web
       - run: bun run check && bun run test && bun run build && bun run test:bundle
         working-directory: web

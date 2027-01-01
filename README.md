@@ -23,7 +23,7 @@ Requires Hanafubuki 0.5.3 or newer (native extension v2). Domain implementation 
 python -m pip install -r requirements.txt pytest jsonschema
 python -m pytest
 cd web
-npm install
+npm ci
 bun run check
 bun run test
 bun run build
@@ -33,7 +33,7 @@ python scripts/package.py
 python -m pytest tests/test_package.py
 ```
 
-`npm install` 必须用 npm：开发链接读取仓库根，任何符号链接都会被拒绝
+`npm ci` 必须用 npm：开发链接读取仓库根，任何符号链接都会被拒绝
 （`web/.npmrc` 设了 `bin-links=false`）。
 
 ## 文档
