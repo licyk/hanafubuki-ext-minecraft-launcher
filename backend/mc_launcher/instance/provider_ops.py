@@ -130,8 +130,11 @@ class OperationController:
                 params["instanceId"] = ident
                 if method.startswith("mods."):
                     params["path"] = _checked_mod(model, params.get("path"))
-                    if method == "mods.delete" and params.get("confirmed") is not True:
-                        raise RpcError(INVALID_PARAMS, "Confirm mod deletion first")
+                    if method == "mods.delete":
+                        if params.get("confirmed") is not True:
+                            raise RpcError(INVALID_PARAMS, "Confirm mod deletion first")
+                        if type(params.get("permanent", False)) is not bool:
+                            raise RpcError(INVALID_PARAMS, "Invalid permanent deletion flag")
                 if cancelled.is_set():
                     raise RpcError(REQUEST_FAILED, "Operation cancelled before mutation")
                 result = self.backend.frame_call(self.bridge, "launcher", method, params, {"instanceId": ident})

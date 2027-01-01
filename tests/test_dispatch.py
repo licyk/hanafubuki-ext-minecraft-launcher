@@ -214,6 +214,8 @@ def test_exclusive_provider_mutations_and_cancellation(service):
     assert "instances.run_operation" in calls
     assert rpc("mods.delete", {"instanceId": "test", "path": str(disabled), "permanent": True})[0] == 400
     assert disabled.exists()
+    assert rpc("mods.delete", {"instanceId": "test", "path": str(disabled), "permanent": "false", "confirmed": True})[0] == 400
+    assert disabled.exists()
     assert rpc("settings.patch", {"instanceId": "test", "patch": {"VersionArgumentIndieV2": True}})[0] == 200
     assert rpc("settings.get", {"instanceId": "test"})[1]["result"]["values"]["VersionArgumentIndieV2"] is True
     prefix = f"/{app.capability}/provider/"
@@ -229,6 +231,8 @@ def test_exclusive_provider_mutations_and_cancellation(service):
     assert disabled.exists()
     stale = {**data, "taskId": "stale", "values": {**data["values"], "expectedConfigRevision": 0}}
     assert request(prefix + "operation", stale, token=None)[0] == 400
+    wrong_path = {**data, "taskId": "wrong-path", "instance": {**data["instance"], "root": str(root)}}
+    assert request(prefix + "operation", wrong_path, token=None)[0] == 400
     assert request(prefix + "operation", data, origin="http://tauri.localhost")[0] == 403
     with app.operations.mutation_lock:
         assert request(prefix + "operation", {**data, "taskId": "busy"}, token=None)[0] == 400
