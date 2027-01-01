@@ -105,8 +105,8 @@ def check_manifest(data: dict) -> None:
     pattern = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
     if not pattern.match(data.get("id", "")):
         raise SystemExit(f"the id {data.get('id')!r} is not reverse-DNS")
-    if data.get("engines", {}).get("hanafubuki") != ">=0.5.3":
-        raise SystemExit("v2 package requires Hanafubuki 0.5.3")
+    if data.get("engines", {}).get("hanafubuki") != ">=0.5.4":
+        raise SystemExit("v2 package requires Hanafubuki 0.5.4")
 
 
 def main() -> int:

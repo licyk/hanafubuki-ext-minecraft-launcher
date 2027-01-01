@@ -34,7 +34,7 @@ def service(tmp_path, monkeypatch):
             assert req["extensionId"] == TYPE_ID.split(":")[0]
             result = {}
             if method == "host.info":
-                result = {"appVersion": "0.5.3", "platform": "linux",
+                result = {"appVersion": "0.5.4", "platform": "linux",
                           "preferences": {"locale": "en", "instancesDir": str(tmp_path / "mc")}}
             elif method == "instances.register_type":
                 assert payload["descriptor"]["name"] == "minecraft"

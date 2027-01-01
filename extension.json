@@ -13,7 +13,7 @@
     "zh": "把 Plain Craft Launcher 2 移植到 Hanafubuki：版本、Java、账号、启动、下载、资源、实例与设置。"
   },
   "engines": {
-    "hanafubuki": ">=0.5.3"
+    "hanafubuki": ">=0.5.4"
   },
   "frontend": {
     "entry": "dist/index.js",

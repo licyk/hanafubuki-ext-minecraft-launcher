@@ -1,2 +1,2 @@
-hanafubuki-extension==0.5.3
+hanafubuki-extension==0.5.4
 Send2Trash>=1.8,<3

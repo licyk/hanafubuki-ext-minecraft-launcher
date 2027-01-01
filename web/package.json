@@ -13,7 +13,7 @@
     "vue": "3.5.46"
   },
   "devDependencies": {
-    "@hanafubuki/extension-sdk": "0.5.3",
+    "@hanafubuki/extension-sdk": "0.5.4",
     "@vitejs/plugin-vue": "6.0.1",
     "typescript": "5.9.3",
     "vite": "7.1.5",
